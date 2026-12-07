@@ -15,7 +15,7 @@
     })};
   }
   let current,warning="";
-  function read(){try{const raw=localStorage.getItem(key);current=raw?validate(JSON.parse(raw)):defaults();warning="";}catch(e){current=defaults();warning="Saved business hours could not be read. All days are closed until valid settings are saved.";}}
+  function read(){try{const raw=window.SignageCentral?.bundle ? JSON.stringify(window.SignageCentral.bundle.hours) : localStorage.getItem(key);current=raw?validate(JSON.parse(raw)):defaults();warning="";}catch(e){current=defaults();warning="Saved business hours could not be read. All days are closed until valid settings are saved.";}}
   read();
   function hours(date=new Date()){return clone(current.days[date.getDay()]);}
   function active(date=new Date()){const h=hours(date), m=date.getHours()*60+date.getMinutes();return !h.closed&&m>=minutes(h.open)&&m<minutes(h.close);}
@@ -24,5 +24,5 @@
     return null;
   }
   window.SignageHours=Object.freeze({key,get:()=>clone(current),hours,active,nextOpening,validate,warning:()=>warning,save(v){const clean=validate(v);localStorage.setItem(key,JSON.stringify(clean));current=clean;warning="";window.dispatchEvent(new Event("signage-hours-changed"));}});
-  window.addEventListener("storage",e=>{if(e.key===key||e.key===null){read();window.dispatchEvent(new Event("signage-hours-changed"));}});
+  window.addEventListener("storage",e=>{if(!window.SignageCentral&&(e.key===key||e.key===null)){read();window.dispatchEvent(new Event("signage-hours-changed"));}});
 })();

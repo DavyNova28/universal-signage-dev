@@ -17,7 +17,7 @@
     return {schema:1,nextId:value.nextId,screens};
   }
   let warning="", current;
-  try { const raw=localStorage.getItem(key); current=raw?validate(JSON.parse(raw)):defaults(); }
+  try { const raw=window.SignageCentral?.bundle ? JSON.stringify(window.SignageCentral.bundle.screens) : localStorage.getItem(key); current=raw?validate(JSON.parse(raw)):defaults(); }
   catch(e) { current=defaults(); warning="Saved screen settings could not be loaded. Defaults are shown; saving will replace this browser's unreadable configuration."; }
   const clone=x=>JSON.parse(JSON.stringify(x));
   window.SignageScreens=Object.freeze({

@@ -20,7 +20,7 @@
     if(v.nextId<=max)throw Error("Invalid next profile ID.");const enabled=profiles.slice(1).filter(p=>p.enabled).sort((a,b)=>a.start.localeCompare(b.start));for(let i=1;i<enabled.length;i++){if(enabled[i].start<=enabled[i-1].end)throw Error(`Date ranges overlap: ${enabled[i-1].name} and ${enabled[i].name}. Disable one or adjust the dates.`);}
     return {schema:1,nextId:v.nextId,profiles};
   }
-  let current,warning="";function read(){try{const raw=localStorage.getItem(key);current=raw?validate(JSON.parse(raw)):defaults();warning="";}catch(e){current=defaults();warning="Saved profiles could not be read. Default profile shown; saving replaces the unreadable configuration.";}}read();
+  let current,warning="";function read(){try{const raw=window.SignageCentral?.bundle ? JSON.stringify(window.SignageCentral.bundle.profiles) : localStorage.getItem(key);current=raw?validate(JSON.parse(raw)):defaults();warning="";}catch(e){current=defaults();warning="Saved profiles could not be read. Default profile shown; saving replaces the unreadable configuration.";}}read();
   function select(date=new Date(),v=current){const k=dateKey(date);return v.profiles.find(p=>p.id!=="regular"&&p.enabled&&p.start<=k&&k<=p.end)||v.profiles[0];}
   function week(p){return clone((p.hours||SignageHours.get()).days);}
   function hours(date=new Date(),v=current){return week(select(date,v))[date.getDay()];}
@@ -36,5 +36,5 @@
     return best;
   }
   window.SignageProfiles=Object.freeze({key,days,defaults,validate,parseDate,dateKey,validTab,get:()=>clone(current),warning:()=>warning,select:(d,v)=>clone(select(d,v)),week,hours,active,tab,suggested,route,nextOpening,save(v){const clean=validate(v);localStorage.setItem(key,JSON.stringify(clean));current=clean;warning="";window.dispatchEvent(new Event("signage-profiles-changed"));}});
-  window.addEventListener("storage",e=>{if(e.key===key||e.key===null){read();window.dispatchEvent(new Event("signage-profiles-changed"));}});
+  window.addEventListener("storage",e=>{if(!window.SignageCentral&&(e.key===key||e.key===null)){read();window.dispatchEvent(new Event("signage-profiles-changed"));}});
 })();

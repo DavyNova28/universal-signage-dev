@@ -68,11 +68,14 @@ function setupSettingsTransfer(){
   function download(text,name){const u=URL.createObjectURL(new Blob([text],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
   function attempt(fn){try{fn();}catch(e){say(e.message||String(e),true);}}
   el("centralSettingsTab").addEventListener("click",()=>openWorkspace("centralSettings"));
-  el("centralSettingsExport").addEventListener("click",()=>attempt(()=>{field.value=exportLocal();say("Saved local configuration prepared. Copy it to your private backend.");}));
-  el("centralSettingsDownload").addEventListener("click",()=>attempt(()=>{download(exportLocal(),"universal-signage-settings.json");say("Local settings backup exported.");}));
+  const link=el("privateDashboardUrl");try{link.value=localStorage.getItem("universal-signage.private-dashboard-url")||"";}catch(e){}
+  el("openPrivateDashboard").addEventListener("click",()=>attempt(()=>{const url=new URL(link.value.trim());if(url.origin!=="https://script.google.com"||!/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url.pathname)||url.search||url.hash)throw Error("Enter your private Apps Script /exec URL.");try{localStorage.setItem("universal-signage.private-dashboard-url",url.href);}catch(e){}window.open(url.href,"_blank","noopener,noreferrer");}));
+  el("centralSettingsExport").addEventListener("click",()=>attempt(()=>{field.value=exportLocal();say(window.SignageCentral?"Central settings snapshot prepared.":"Saved local configuration prepared. Copy it to your private backend.");}));
+  el("centralSettingsDownload").addEventListener("click",()=>attempt(()=>{download(exportLocal(),"universal-signage-settings.json");say(window.SignageCentral?"Central configuration snapshot exported.":"Local settings backup exported.");}));
   el("centralSettingsCopy").addEventListener("click",async()=>{try{if(!field.value.trim())throw Error("Prepare or paste a bundle first.");await navigator.clipboard.writeText(field.value);say("Bundle copied.");}catch(e){field.select();say("Clipboard unavailable. The text is selected; press Ctrl+C or Command+C.",true);}});
   el("centralSettingsCheck").addEventListener("click",()=>attempt(()=>{const b=validateSettingsBundle_(JSON.parse(field.value));say(`Valid bundle: ${b.screens.screens.filter(s=>!s.archived).length} active screens, ${b.profiles.profiles.length} profiles, ${b.hours.days.filter(d=>!d.closed).length} operating days.`);}));
   el("centralSettingsImport").addEventListener("click",()=>attempt(()=>{
+    if(window.SignageCentral)throw Error("Use the three managers or the private transfer page to change central settings.");
     const b=validateSettingsBundle_(JSON.parse(field.value));
     // Do not permit the normal migration path to rewind permanent identifiers or silently lose archived screens.
     const local=SignageScreens.get(), localProfiles=SignageProfiles.get();

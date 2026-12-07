@@ -51,7 +51,7 @@ function setupBusinessHoursManager(){
   document.getElementById("businessHoursTab").addEventListener("click",()=>openWorkspace("hours"));
   document.getElementById("businessHoursCancel").addEventListener("click",()=>{draft=SignageHours.get();render();say("Unsaved changes discarded.");});
   document.getElementById("businessHoursCopyMonday").addEventListener("click",()=>{for(let i=0;i<7;i++)draft.days[i]={...draft.days[1]};render();say("Monday copied to all days. Save to apply.");});
-  document.getElementById("businessHoursSave").addEventListener("click",()=>{try{const clean=SignageHours.validate(draft);if(!window.confirm("Save business hours? The Dashboard will refresh and return to Business Hours Manager. Unsaved changes in other sections may be lost."))return;SignageHours.save(clean);reloadAfterSettingsSave("hours");}catch(e){say(e.message||"Unable to save hours.",true);}});
+  document.getElementById("businessHoursSave").addEventListener("click",async()=>{try{const clean=SignageHours.validate(draft);if(!window.SignageCentral&&!window.confirm("Save business hours? The Dashboard will refresh and return to Business Hours Manager. Unsaved changes in other sections may be lost."))return;if(window.SignageCentral){say("Saving to Google Sheets…");await SignageCentral.save("hours",clean,"hours");}else{SignageHours.save(clean);reloadAfterSettingsSave("hours");}}catch(e){say(e.message||"Unable to save hours.",true);}});
   document.getElementById("businessHoursExport").addEventListener("click",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(SignageHours.get(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="business-hours.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
   render();if(SignageHours.warning())say(SignageHours.warning(),true);
 }
@@ -79,8 +79,8 @@ function setupScreenRegistryManager() {
     draft.screens.push({id:`screen-${n}`,name,archived:false});setNotice("Unsaved changes.");render();body.lastElementChild.querySelector("input").focus();
   });
   document.getElementById("screenRegistryCancel").addEventListener("click",()=>{draft=SignageScreens.get();render();setNotice("Unsaved changes discarded.");});
-  document.getElementById("screenRegistrySave").addEventListener("click",()=>{
-    try{const clean=SignageScreens.validate(draft);if(!window.confirm("Save screen settings? The Dashboard will refresh and return to Screen Manager. Any unsaved edits in other sections may be lost. No player or Google Sheets data will be deleted."))return;SignageScreens.save(clean);reloadAfterSettingsSave("screens");}catch(e){setNotice(e.message||"Unable to save settings in this browser.",true);}
+  document.getElementById("screenRegistrySave").addEventListener("click",async()=>{
+    try{const clean=SignageScreens.validate(draft);if(!window.SignageCentral&&!window.confirm("Save screen settings? The Dashboard will refresh and return to Screen Manager. Any unsaved edits in other sections may be lost. No player or Google Sheets data will be deleted."))return;if(window.SignageCentral){setNotice("Saving to Google Sheets…");await SignageCentral.save("screens",clean,"screens");}else{SignageScreens.save(clean);reloadAfterSettingsSave("screens");}}catch(e){setNotice(e.message||"Unable to save settings in this browser.",true);}
   });
   document.getElementById("screenRegistryExport").addEventListener("click",()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(SignageScreens.get(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="screen-registry.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -110,12 +110,12 @@ function setupScreenRegistryManager() {
       "version.json";
 
     const APPLICATION_RELEASE_FALLBACK = {
-      version: "1.7.0-dev.126.1",
-      displayVersion: "1.7.0-dev.126.1",
+      version: "1.7.0-dev.126.2",
+      displayVersion: "1.7.0-dev.126.2",
       channel: "DEV",
-      build: "126.1",
+      build: "126.2",
       status: "Development Preview",
-      tag: "v1.7.0-dev.126.1"
+      tag: "v1.7.0-dev.126.2"
     };
 
     let applicationRelease = {
@@ -30179,6 +30179,7 @@ function setupScreenRegistryManager() {
     setupBusinessHoursManager();
     setupProfileManager();
     setupSettingsTransfer();
+    if(window.SignageCentral) applyCentralNotices();
     createScreenCards();
     setupScheduleManager();
 
@@ -30258,19 +30259,19 @@ function setupScreenRegistryManager() {
       });
     }
 
-    const settingsReturnWorkspace = consumeSettingsReturn();
+    const settingsReturnWorkspace = window.SignageCentral ? SignageCentral.workspace : consumeSettingsReturn();
     openWorkspace(settingsReturnWorkspace || "home");
     if (settingsReturnWorkspace === "centralSettings") {
       document.getElementById("centralSettingsNotice").textContent = "Settings imported successfully into this browser.";
     } else if (settingsReturnWorkspace === "hours") {
       const notice = document.getElementById("businessHoursNotice");
-      notice.textContent = "Business hours saved successfully.";
+      notice.textContent = window.SignageCentral ? "Business hours saved to Google Sheets." : "Business hours saved successfully.";
       notice.setAttribute("role", "status");
     } else if (settingsReturnWorkspace === "profiles") {
-      document.getElementById("profileNotice").textContent = "Profiles saved successfully.";
+      document.getElementById("profileNotice").textContent = window.SignageCentral ? "Profiles saved to Google Sheets." : "Profiles saved successfully.";
     } else if (settingsReturnWorkspace === "screens") {
       const notice = document.getElementById("screenRegistryNotice");
-      notice.textContent = "Screen settings saved successfully.";
+      notice.textContent = window.SignageCentral ? "Screen settings saved to Google Sheets." : "Screen settings saved successfully.";
       notice.setAttribute("role", "status");
     }
     refreshDashboard();
