@@ -22,12 +22,12 @@
       "version.json";
 
     const APPLICATION_RELEASE_FALLBACK = {
-      version: "1.7.0-dev.122",
-      displayVersion: "1.7.0-dev.122",
+      version: "1.7.0-dev.122.1",
+      displayVersion: "1.7.0-dev.122.1",
       channel: "DEV",
-      build: "122",
+      build: "122.1",
       status: "Development Preview",
-      tag: "v1.7.0-dev.122"
+      tag: "v1.7.0-dev.122.1"
     };
 
     let applicationRelease = {
@@ -6713,10 +6713,6 @@
       const showControl =
         workspaceName === "control";
 
-      if (showHome) {
-        renderMissionControlStatuses();
-      }
-
       const showManager =
         workspaceName === "manager";
 
@@ -6866,6 +6862,16 @@
         "active",
         showSystemHealth
       );
+
+      // Build 122.1: switch workspaces before refreshing Home telemetry.
+      // An incomplete backend response must not prevent navigation.
+      if (showHome) {
+        try {
+          renderMissionControlStatuses();
+        } catch (error) {
+          console.error("Home status refresh failed.", error);
+        }
+      }
 
       if (showManager) {
         updateScheduleManager();
@@ -22471,7 +22477,7 @@
           objectUrl;
 
         link.download =
-          `digital-signage-diagnostics-build-122-${dateStamp}.json`;
+          `digital-signage-diagnostics-build-122.1-${dateStamp}.json`;
 
         document.body.appendChild(
           link
@@ -27577,6 +27583,7 @@
       const hasFallback =
         Boolean(
           scheduleState &&
+          Array.isArray(scheduleState.schedule) &&
           scheduleState.schedule.some(
             item =>
               !item.endTime
