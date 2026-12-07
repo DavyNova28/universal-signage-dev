@@ -22,13 +22,13 @@ function consumeSettingsReturn() {
     delete state.signageSettingsReturn;
     history.replaceState(state, "");
   }
-  return workspace === "hours" || workspace === "screens" ? workspace : null;
+  return ["hours", "screens", "profiles"].includes(workspace) ? workspace : null;
 }
 
 /* Build 124 — weekly hours editor. */
 function defaultSpecialHours(dateKey) {
   const date=dateKey?new Date(`${dateKey}T12:00:00`):new Date();
-  return SignageHours.hours(date);
+  return SignageProfiles.hours(date);
 }
 function setupBusinessHoursManager(){
   const body=document.getElementById("businessHoursBody"), notice=document.getElementById("businessHoursNotice");
@@ -110,12 +110,12 @@ function setupScreenRegistryManager() {
       "version.json";
 
     const APPLICATION_RELEASE_FALLBACK = {
-      version: "1.7.0-dev.124.1",
-      displayVersion: "1.7.0-dev.124.1",
+      version: "1.7.0-dev.125",
+      displayVersion: "1.7.0-dev.125",
       channel: "DEV",
-      build: "124.1",
+      build: "125",
       status: "Development Preview",
-      tag: "v1.7.0-dev.124.1"
+      tag: "v1.7.0-dev.125"
     };
 
     let applicationRelease = {
@@ -162,7 +162,7 @@ function setupScreenRegistryManager() {
      * Must match PLAYER_VERSION in index.html.
      */
     const EXPECTED_PLAYER_VERSION =
-      "v3.3-neutral-124";
+      "v3.3-neutral-125";
 
 
     /*
@@ -177,9 +177,7 @@ function setupScreenRegistryManager() {
      */
 
     // Build 124: weekly hours are independent of seasonal schedule routing.
-    function weeklyBusinessProfile() {
-      return {id:"regular",label:"Weekly",icon:"🕒",rangeLabel:"Configured weekly hours",hours:SignageHours.get().days};
-    }
+    function weeklyBusinessProfile() { const p=SignageProfiles.get().profiles[0]; return {id:p.id,label:p.name,icon:"🕒",rangeLabel:"Year-round fallback",hours:SignageProfiles.week(p)}; }
 
     let BUSINESS_SPECIAL_DATES = [];
 
@@ -218,7 +216,7 @@ function setupScreenRegistryManager() {
     }
 
 
-    function getSeasonalBusinessProfile(date = new Date()) { return weeklyBusinessProfile(); }
+    function getSeasonalBusinessProfile(date = new Date()) { const p=SignageProfiles.select(date); return p.id==="regular"?weeklyBusinessProfile():{id:p.id,label:p.name,icon:"📅",rangeLabel:`${p.start} – ${p.end}`,hours:SignageProfiles.week(p)}; }
 
     function getBusinessSpecialDate(
       date = new Date()
@@ -1199,12 +1197,12 @@ function setupScreenRegistryManager() {
       document.getElementById(
         "businessProfileNext"
       ).textContent =
-        "Weekly hours";
+        "Profile hours";
 
       document.getElementById(
         "businessProfileNextDetail"
       ).textContent =
-        `${SignageHours.get().days.filter(d=>!d.closed).length} of 7 days open · editable in Administration`;
+        `${getSeasonalBusinessProfile(date).hours.filter(d=>!d.closed).length} of 7 days open · editable in Administration`;
 
       const summary =
         result.hours &&
@@ -6612,6 +6610,8 @@ function setupScreenRegistryManager() {
 
       const showHome =
         workspaceName === "home";
+      document.getElementById("profileTab").classList.toggle("active", workspaceName === "profiles");
+      document.getElementById("profileWorkspace").classList.toggle("active", workspaceName === "profiles");
       document.getElementById("businessHoursTab").classList.toggle("active", workspaceName === "hours");
       document.getElementById("businessHoursWorkspace").classList.toggle("active", workspaceName === "hours");
       document.getElementById("screenRegistryTab").classList.toggle("active", workspaceName === "screens");
@@ -20018,11 +20018,7 @@ function setupScreenRegistryManager() {
           String(item.enabled).toLowerCase() === "true",
 
         profile:
-          ["regular", "summer", "all"].includes(
-            String(item.profile || "").toLowerCase()
-          )
-            ? String(item.profile).toLowerCase()
-            : "regular",
+          String(item.profile || "regular").toLowerCase(),
 
         screen:
           String(item.screen || SCREEN_NAMES[0]),
@@ -20174,9 +20170,7 @@ function setupScreenRegistryManager() {
                   data-promo-index="${index}"
                   data-promo-field="profile"
                 >
-                  <option value="regular" ${rule.profile === "regular" ? "selected" : ""}>Regular</option>
-                  <option value="summer" ${rule.profile === "summer" ? "selected" : ""}>Summer</option>
-                  <option value="all" ${rule.profile === "all" ? "selected" : ""}>All profiles</option>
+                  ${[...SignageProfiles.get().profiles.map(p=>({id:p.id,name:p.name+(p.enabled?"":" (disabled)")})),{id:"all",name:"All profiles"},...(![...SignageProfiles.get().profiles.map(p=>p.id),"all"].includes(rule.profile)?[{id:rule.profile,name:rule.profile+" (legacy)"}]:[])].map(p=>`<option value="${escapeHtml(p.id)}" ${rule.profile===p.id?"selected":""}>${escapeHtml(p.name)}</option>`).join("")}
                 </select>
               </label>
 
@@ -20457,12 +20451,7 @@ function setupScreenRegistryManager() {
      */
     const HOLIDAY_SCHEDULE_SOURCE_FIELDS = Object.fromEntries(SCREEN_NAMES.map(id => [id, {screenKey:id,sourceKey:id,screenLabel:screenLabel(id)}]));
     function getHolidayScheduleSourceGroups(id) {
-      return [
-        {group:"Holiday",tabs:[`${id}Holiday`]},
-        {group:"Regular",tabs:["Closed","Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=>`${id}Regular${day}`)},
-        {group:"Summer",tabs:[`${id}Summer`,`${id}SummerSunday`]},
-        {group:"Promo",tabs:[`${id}Promo`]}
-      ];
+      return [{group:"Holiday",tabs:[`${id}Holiday`]},...SignageProfiles.get().profiles.map(p=>({group:p.name+(p.enabled?"":" (disabled)"),tabs:[...new Set(SignageProfiles.days.map(day=>SignageProfiles.tab(p,id,day)))]})),{group:"Promo",tabs:[`${id}Promo`]}];
     }
     function defaultHolidaySourceFields() { return Object.fromEntries(SCREEN_NAMES.map(id=>[id,`${id}Holiday`])); }
     function renderHolidayScreenHeaders() {
@@ -20840,13 +20829,10 @@ function setupScreenRegistryManager() {
                   screenName,
 
                 source:
-                  "Waiting for Apps Script",
+                  SignageProfiles.route(screenName,date).tab,
 
                 detail:
-                  state &&
-                  state.error
-                    ? state.error
-                    : "No route data yet.",
+                  "Planned base route only · waiting for Apps Script" + (businessProfileResult.special ? " · Holiday override takes priority" : ""),
 
                 status:
                   "waiting"
@@ -20898,10 +20884,7 @@ function setupScreenRegistryManager() {
                 source,
 
               detail:
-                detailParts.join(
-                  " · "
-                ) ||
-                `${profile.label} route`,
+                [...detailParts, `Live backend route · planned base: ${SignageProfiles.route(screenName,date).tab}`].join(" · "),
 
               status:
                 "ready"
@@ -24213,6 +24196,7 @@ function setupScreenRegistryManager() {
       ["🧪","V3.1 Audit","Run compatibility checks.","Monitoring","audit"],
       ["🖥️","Screen Manager","Add, rename, archive and restore screens.","Administration","screens"],
       ["🕒","Business Hours Manager","Configure weekly operating hours.","Administration","hours"],
+      ["📅","Profile Manager","Configure date-range profiles and planned screen routes.","Administration","profiles"],
       ["🛠️","Control Center","Open administration tools.","Administration","control"],
       ["💾","Backup History","Review and restore backups.","Administration","backup"]
     ].map(item => ({
@@ -30191,6 +30175,7 @@ function setupScreenRegistryManager() {
 
     setupScreenRegistryManager();
     setupBusinessHoursManager();
+    setupProfileManager();
     createScreenCards();
     setupScheduleManager();
 
@@ -30276,6 +30261,8 @@ function setupScreenRegistryManager() {
       const notice = document.getElementById("businessHoursNotice");
       notice.textContent = "Business hours saved successfully.";
       notice.setAttribute("role", "status");
+    } else if (settingsReturnWorkspace === "profiles") {
+      document.getElementById("profileNotice").textContent = "Profiles saved successfully.";
     } else if (settingsReturnWorkspace === "screens") {
       const notice = document.getElementById("screenRegistryNotice");
       notice.textContent = "Screen settings saved successfully.";
