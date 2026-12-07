@@ -110,12 +110,12 @@ function setupScreenRegistryManager() {
       "version.json";
 
     const APPLICATION_RELEASE_FALLBACK = {
-      version: "1.7.0-dev.126.2",
-      displayVersion: "1.7.0-dev.126.2",
+      version: "1.7.0-dev.126.2.1",
+      displayVersion: "1.7.0-dev.126.2.1",
       channel: "DEV",
-      build: "126.2",
+      build: "126.2.1",
       status: "Development Preview",
-      tag: "v1.7.0-dev.126.2"
+      tag: "v1.7.0-dev.126.2.1"
     };
 
     let applicationRelease = {
