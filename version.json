@@ -1,13 +1,13 @@
 {
-  "version": "1.7.0-dev.126.1",
-  "displayVersion": "1.7.0-dev.126.1",
+  "version": "1.7.0-dev.126.2",
+  "displayVersion": "1.7.0-dev.126.2",
   "channel": "DEV",
-  "build": "126.1",
+  "build": "126.2",
   "status": "Development Preview",
-  "releaseName": "Independent backend foundation",
-  "tag": "v1.7.0-dev.126.1",
-  "basedOnVersion": "1.7.0-dev.125",
-  "basedOnBuild": "125",
-  "feature": "Private central settings storage and manual validated transfer",
+  "releaseName": "Central synchronization and schedule provisioning",
+  "tag": "v1.7.0-dev.126.2",
+  "basedOnVersion": "1.7.0-dev.126.1",
+  "basedOnBuild": "126.1",
+  "feature": "Owner-only Dashboard saves and additive schedule tab creation",
   "label": "Development Preview"
 }
