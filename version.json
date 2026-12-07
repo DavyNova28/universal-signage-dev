@@ -1,13 +1,13 @@
 {
-  "version": "1.7.0-dev.122",
-  "displayVersion": "1.7.0-dev.122",
+  "version": "1.7.0-dev.122.1",
+  "displayVersion": "1.7.0-dev.122.1",
   "channel": "DEV",
-  "build": "122",
+  "build": "122.1",
   "status": "Development Preview",
-  "releaseName": "Neutral Digital Signage Foundation",
-  "tag": "v1.7.0-dev.122",
+  "releaseName": "Home Navigation Fix",
+  "tag": "v1.7.0-dev.122.1",
   "basedOnVersion": "1.6.1",
   "basedOnBuild": "121",
-  "feature": "Neutral branding and disconnected development configuration",
+  "feature": "Safe Home navigation and missing schedule handling",
   "label": "Development Preview"
 }
