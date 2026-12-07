@@ -1,3 +1,34 @@
+/* Build 124 — weekly hours editor. */
+function defaultSpecialHours(dateKey) {
+  const date=dateKey?new Date(`${dateKey}T12:00:00`):new Date();
+  return SignageHours.hours(date);
+}
+function setupBusinessHoursManager(){
+  const body=document.getElementById("businessHoursBody"), notice=document.getElementById("businessHoursNotice");
+  const names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  let draft=SignageHours.get();
+  function say(t,error=false){notice.textContent=t;notice.setAttribute("role",error?"alert":"status");}
+  function render(){
+    body.replaceChildren();
+    for(const i of [1,2,3,4,5,6,0]){
+      const day=draft.days[i],tr=document.createElement("tr");tr.dataset.hoursDay=String(i);
+      const label=document.createElement("th");label.scope="row";label.textContent=names[i];tr.append(label);
+      const checkCell=document.createElement("td"),check=document.createElement("input");check.type="checkbox";check.checked=!day.closed;check.setAttribute("aria-label",`${names[i]} open`);checkCell.append(check);tr.append(checkCell);
+      const fields=[];
+      for(const k of ["open","close"]){const td=document.createElement("td"),input=document.createElement("input");input.type="time";input.className="holiday-schedule-input";input.value=day[k];input.disabled=day.closed;input.dataset.field=k;input.setAttribute("aria-label",`${names[i]} ${k==='open'?'opening':'closing'} time`);input.addEventListener("input",()=>{day[k]=input.value;say("Unsaved changes.");});td.append(input);tr.append(td);fields.push(input);}
+      const status=document.createElement("td");status.textContent=day.closed?"Closed":"Open";tr.append(status);
+      check.addEventListener("change",()=>{day.closed=!check.checked;fields.forEach(f=>f.disabled=day.closed);status.textContent=day.closed?"Closed":"Open";document.getElementById("businessHoursCount").textContent=`${draft.days.filter(d=>!d.closed).length} operating days`;say("Unsaved changes.");});body.append(tr);
+    }
+    document.getElementById("businessHoursCount").textContent=`${draft.days.filter(d=>!d.closed).length} operating days`;
+  }
+  document.getElementById("businessHoursTab").addEventListener("click",()=>openWorkspace("hours"));
+  document.getElementById("businessHoursCancel").addEventListener("click",()=>{draft=SignageHours.get();render();say("Unsaved changes discarded.");});
+  document.getElementById("businessHoursCopyMonday").addEventListener("click",()=>{for(let i=0;i<7;i++)draft.days[i]={...draft.days[1]};render();say("Monday copied to all days. Save to apply.");});
+  document.getElementById("businessHoursSave").addEventListener("click",()=>{try{const clean=SignageHours.validate(draft);if(!window.confirm("Save business hours and reload the Dashboard? Unsaved changes in other sections may be lost."))return;SignageHours.save(clean);location.reload();}catch(e){say(e.message||"Unable to save hours.",true);}});
+  document.getElementById("businessHoursExport").addEventListener("click",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(SignageHours.get(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="business-hours.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  render();if(SignageHours.warning())say(SignageHours.warning(),true);
+}
+
 /* Build 123 — Screen Manager (local preview, no backend writes). */
 function setupScreenRegistryManager() {
   const body=document.getElementById("screenRegistryBody"), notice=document.getElementById("screenRegistryNotice");
@@ -52,12 +83,12 @@ function setupScreenRegistryManager() {
       "version.json";
 
     const APPLICATION_RELEASE_FALLBACK = {
-      version: "1.7.0-dev.123",
-      displayVersion: "1.7.0-dev.123",
+      version: "1.7.0-dev.124",
+      displayVersion: "1.7.0-dev.124",
       channel: "DEV",
-      build: "123",
+      build: "124",
       status: "Development Preview",
-      tag: "v1.7.0-dev.123"
+      tag: "v1.7.0-dev.124"
     };
 
     let applicationRelease = {
@@ -104,7 +135,7 @@ function setupScreenRegistryManager() {
      * Must match PLAYER_VERSION in index.html.
      */
     const EXPECTED_PLAYER_VERSION =
-      "v3.2-neutral-123";
+      "v3.3-neutral-124";
 
 
     /*
@@ -118,54 +149,11 @@ function setupScreenRegistryManager() {
      * Rollout Assistant behavior, or signage scheduling.
      */
 
-    const BUSINESS_PROFILES = {
-      summer: {
-        id: "summer",
-        label: "Summer",
-        icon: "☀️",
-        rangeLabel: "June 23 – August 31",
-        hours: {
-          0: { open: "10:00", close: "20:00" },
-          1: { open: "10:00", close: "22:00" },
-          2: { open: "10:00", close: "22:00" },
-          3: { open: "10:00", close: "22:00" },
-          4: { open: "10:00", close: "22:00" },
-          5: { open: "10:00", close: "22:00" },
-          6: { open: "10:00", close: "22:00" }
-        }
-      },
+    // Build 124: weekly hours are independent of seasonal schedule routing.
+    function weeklyBusinessProfile() {
+      return {id:"regular",label:"Weekly",icon:"🕒",rangeLabel:"Configured weekly hours",hours:SignageHours.get().days};
+    }
 
-      regular: {
-        id: "regular",
-        label: "Regular",
-        icon: "🍂",
-        rangeLabel: "September 1 – June 22",
-        hours: {
-          0: { open: "10:00", close: "20:00" },
-          1: { closed: true },
-          2: { closed: true },
-          3: { open: "14:00", close: "21:00" },
-          4: { open: "14:00", close: "22:00" },
-          5: { open: "14:00", close: "22:00" },
-          6: { open: "10:00", close: "22:00" }
-        }
-      }
-    };
-
-    /*
-     * Special/Holiday business hours will live here when
-     * official hours are available. Keeping this separate
-     * from signage Holiday Overrides prevents Build 101 from
-     * guessing store hours from image schedule rows.
-     *
-     * Example future entry:
-     * {
-     *   date: "2026-12-26",
-     *   label: "Boxing Day",
-     *   open: "10:00",
-     *   close: "20:00"
-     * }
-     */
     let BUSINESS_SPECIAL_DATES = [];
 
     /*
@@ -203,33 +191,7 @@ function setupScreenRegistryManager() {
     }
 
 
-    function isSummerBusinessDate(
-      date = new Date()
-    ) {
-      const monthDay =
-        (
-          date.getMonth() + 1
-        ) *
-        100 +
-        date.getDate();
-
-      return (
-        monthDay >= 623 &&
-        monthDay <= 831
-      );
-    }
-
-
-    function getSeasonalBusinessProfile(
-      date = new Date()
-    ) {
-      return isSummerBusinessDate(
-        date
-      )
-        ? BUSINESS_PROFILES.summer
-        : BUSINESS_PROFILES.regular;
-    }
-
+    function getSeasonalBusinessProfile(date = new Date()) { return weeklyBusinessProfile(); }
 
     function getBusinessSpecialDate(
       date = new Date()
@@ -456,7 +418,7 @@ function setupScreenRegistryManager() {
             "Closed today",
 
           detail:
-            "No regular business hours are scheduled today."
+            "No business hours are scheduled today."
         };
       }
 
@@ -532,99 +494,6 @@ function setupScreenRegistryManager() {
 
         detail:
           "Today’s business hours have ended."
-      };
-    }
-
-
-    function getNextBusinessProfileTransition(
-      date = new Date()
-    ) {
-      const currentYear =
-        date.getFullYear();
-
-      let transitionDate;
-      let nextProfile;
-
-      if (
-        isSummerBusinessDate(
-          date
-        )
-      ) {
-        transitionDate =
-          new Date(
-            currentYear,
-            8,
-            1,
-            0,
-            0,
-            0,
-            0
-          );
-
-        nextProfile =
-          BUSINESS_PROFILES.regular;
-
-      } else {
-        const monthDay =
-          (
-            date.getMonth() + 1
-          ) *
-          100 +
-          date.getDate();
-
-        const targetYear =
-          monthDay <= 622
-            ? currentYear
-            : currentYear + 1;
-
-        transitionDate =
-          new Date(
-            targetYear,
-            5,
-            23,
-            0,
-            0,
-            0,
-            0
-          );
-
-        nextProfile =
-          BUSINESS_PROFILES.summer;
-      }
-
-      const todayStart =
-        new Date(
-          date.getFullYear(),
-          date.getMonth(),
-          date.getDate()
-        );
-
-      const daysUntil =
-        Math.max(
-          0,
-          Math.ceil(
-            (
-              transitionDate.getTime() -
-              todayStart.getTime()
-            ) /
-            (
-              24 *
-              60 *
-              60 *
-              1000
-            )
-          )
-        );
-
-      return {
-        date:
-          transitionDate,
-
-        profile:
-          nextProfile,
-
-        daysUntil:
-          daysUntil
       };
     }
 
@@ -1189,35 +1058,12 @@ function setupScreenRegistryManager() {
           result.hours
         );
 
-      const next =
-        getNextBusinessProfileTransition(
-          date
-        );
-
       const dayName =
         date.toLocaleDateString(
           undefined,
           {
             weekday:
               "long"
-          }
-        );
-
-      const nextDate =
-        next.date.toLocaleDateString(
-          undefined,
-          {
-            month:
-              "short",
-
-            day:
-              "numeric",
-
-            year:
-              next.date.getFullYear() !==
-              date.getFullYear()
-                ? "numeric"
-                : undefined
           }
         );
 
@@ -1326,12 +1172,12 @@ function setupScreenRegistryManager() {
       document.getElementById(
         "businessProfileNext"
       ).textContent =
-        next.profile.label;
+        "Weekly hours";
 
       document.getElementById(
         "businessProfileNextDetail"
       ).textContent =
-        `${nextDate} · ${next.daysUntil} day${next.daysUntil === 1 ? "" : "s"}`;
+        `${SignageHours.get().days.filter(d=>!d.closed).length} of 7 days open · editable in Administration`;
 
       const summary =
         result.hours &&
@@ -1365,7 +1211,7 @@ function setupScreenRegistryManager() {
           "business-profile-special-notice detected";
 
         specialNotice.textContent =
-          "🎄 Signage Holiday Override detected today. Build 101 keeps business hours on the seasonal profile until official special-day hours are configured.";
+          "A signage override is active today. Weekly hours remain in effect unless a date-specific business-hours override is configured.";
 
       } else {
         specialNotice.className =
@@ -6739,6 +6585,8 @@ function setupScreenRegistryManager() {
 
       const showHome =
         workspaceName === "home";
+      document.getElementById("businessHoursTab").classList.toggle("active", workspaceName === "hours");
+      document.getElementById("businessHoursWorkspace").classList.toggle("active", workspaceName === "hours");
       document.getElementById("screenRegistryTab").classList.toggle("active", workspaceName === "screens");
       document.getElementById("screenRegistryWorkspace").classList.toggle("active", workspaceName === "screens");
 
@@ -14585,10 +14433,8 @@ function setupScreenRegistryManager() {
       holidayScheduleManagerRows.push({
         date: selectedCalendarDate,
         label: "Special / Holiday",
-        open: "10:00",
-        close: "22:00",
+        ...defaultSpecialHours(selectedCalendarDate),
         ...defaultHolidaySourceFields(),
-        closed: false,
         enabled: true
       });
 
@@ -20074,7 +19920,7 @@ function setupScreenRegistryManager() {
         return {
           icon: "🌙",
           title: "Quiet Hours",
-          greeting: "Quiet Hours are active. Players will resume polling automatically at 10:00."
+          greeting: getNextBusinessOpening() ? `Quiet Hours are active. Next opening: ${formatBusinessEventDate(getNextBusinessOpening().date, new Date())}.` : "Quiet Hours are active. No upcoming opening is configured."
         };
       }
 
@@ -20730,7 +20576,7 @@ function setupScreenRegistryManager() {
         window.alert("Holiday Schedule Days must finish loading before a new row can be added.");
         return;
       }
-      holidayScheduleManagerRows.push({date:"",label:"Special / Holiday",open:"10:00",close:"22:00",...defaultHolidaySourceFields(),closed:false,enabled:true});
+      holidayScheduleManagerRows.push({date:"",label:"Special / Holiday",...defaultSpecialHours(),...defaultHolidaySourceFields(),enabled:true});
       renderHolidayScheduleManager();
     }
 
@@ -24339,6 +24185,7 @@ function setupScreenRegistryManager() {
       ["📜","Audit Log","Review system changes.","Monitoring","auditLog"],
       ["🧪","V3.1 Audit","Run compatibility checks.","Monitoring","audit"],
       ["🖥️","Screen Manager","Add, rename, archive and restore screens.","Administration","screens"],
+      ["🕒","Business Hours Manager","Configure weekly operating hours.","Administration","hours"],
       ["🛠️","Control Center","Open administration tools.","Administration","control"],
       ["💾","Backup History","Review and restore backups.","Administration","backup"]
     ].map(item => ({
@@ -30316,6 +30163,7 @@ function setupScreenRegistryManager() {
     loadApplicationRelease();
 
     setupScreenRegistryManager();
+    setupBusinessHoursManager();
     createScreenCards();
     setupScheduleManager();
 
