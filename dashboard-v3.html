@@ -1,0 +1,5315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Digital Signage Control Center</title>
+
+  <link
+    rel="icon"
+    type="image/png"
+    href="favicon.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    href="favicon.png"
+  >
+
+    <link rel="stylesheet" href="css/dashboard.css?build=122">
+
+  <meta name="application-name" content="Digital Signage Manager">
+  <meta name="dashboard-version" content="1.7.0-dev.122">
+  <meta name="dashboard-channel" content="dev">
+  <meta name="dashboard-build" content="122">
+  <script src="config.js"></script>
+</head>
+
+<body>
+  <!--
+    =========================================================
+    VERSION 1.1 DEVELOPMENT — BUILD 76
+    SCROLL PROGRESS + BACK TO TOP
+    =========================================================
+  -->
+  <div
+    id="dashboardScrollProgress"
+    class="dashboard-scroll-progress"
+    aria-hidden="true"
+  >
+    <div
+      id="dashboardScrollProgressBar"
+      class="dashboard-scroll-progress-bar"
+    ></div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <img
+          id="dashboardLogo"
+          src="dashboard-logo.png"
+          alt="Digital Signage Logo"
+        >
+      </div>
+
+      <div>
+        <h1 id="dashboardTitle">
+          Digital Signage
+        </h1>
+
+        <div
+          id="dashboardSubtitle"
+          class="subtitle"
+        >
+          Control Center · Dashboard V3
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="lastRefresh">
+        Waiting for first refresh…
+      </span>
+
+      <a
+        class="button"
+        href="dashboard.html"
+      >
+        ← Dashboard 2.5
+      </a>
+
+      <button
+        id="themeButton"
+        class="button"
+        type="button"
+        aria-label="Change dashboard theme"
+      >
+        <span id="themeButtonIcon">
+          ◐
+        </span>
+
+        <span id="themeButtonText">
+          Auto theme
+        </span>
+      </button>
+
+      <button
+        id="refreshButton"
+        class="button button-primary"
+        type="button"
+      >
+        ↻ Refresh now
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace-navigation-row">
+      <nav
+        class="workspace-tabs workspace-navigation"
+        aria-label="Dashboard navigation"
+      >
+      <button
+        id="homeTab"
+        class="workspace-tab active workspace-home-tab"
+        type="button"
+      >
+        🏠 Home
+      </button>
+
+      <div class="workspace-nav-group">
+        <button
+          class="workspace-nav-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="operationsNavigationMenu"
+          data-workspace-menu-trigger="operationsNavigationMenu"
+        >
+          📅 Operations
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <div
+          id="operationsNavigationMenu"
+          class="workspace-nav-menu"
+          hidden
+        >
+          <button id="scheduleManagerTab" class="workspace-nav-item" type="button">
+            Schedule Manager
+          </button>
+
+          <button id="dailyScheduleCalendarTab" class="workspace-nav-item" type="button">
+            Daily Schedule
+          </button>
+
+          <button id="holidayCalendarTab" class="workspace-nav-item" type="button">
+            Holiday Calendar
+          </button>
+
+          <button id="holidayScheduleManagerTab" class="workspace-nav-item" type="button">
+            Holiday Schedule Manager
+          </button>
+
+          <button id="holidayManagerTab" class="workspace-nav-item" type="button">
+            Holiday Overrides
+          </button>
+        </div>
+      </div>
+
+      <div class="workspace-nav-group">
+        <button
+          class="workspace-nav-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="contentNavigationMenu"
+          data-workspace-menu-trigger="contentNavigationMenu"
+        >
+          🖼️ Content
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <div
+          id="contentNavigationMenu"
+          class="workspace-nav-menu"
+          hidden
+        >
+          <button id="imageLibraryTab" class="workspace-nav-item" type="button">
+            Image Library
+          </button>
+        </div>
+      </div>
+
+      <div class="workspace-nav-group">
+        <button
+          class="workspace-nav-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="monitoringNavigationMenu"
+          data-workspace-menu-trigger="monitoringNavigationMenu"
+        >
+          ❤️ Monitoring
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <div
+          id="monitoringNavigationMenu"
+          class="workspace-nav-menu"
+          hidden
+        >
+          <button id="systemHealthTab" class="workspace-nav-item" type="button">
+            System Health
+          </button>
+
+          <button id="auditLogTab" class="workspace-nav-item" type="button">
+            Audit Log
+          </button>
+
+          <button id="compatibilityAuditTab" class="workspace-nav-item" type="button">
+            V3.1 Audit
+          </button>
+        </div>
+      </div>
+
+      <div class="workspace-nav-group">
+        <button
+          class="workspace-nav-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="administrationNavigationMenu"
+          data-workspace-menu-trigger="administrationNavigationMenu"
+        >
+          🛠️ Administration
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <div
+          id="administrationNavigationMenu"
+          class="workspace-nav-menu workspace-nav-menu-right"
+          hidden
+        >
+          <button id="controlCenterTab" class="workspace-nav-item" type="button">
+            Control Center
+          </button>
+
+          <button id="backupHistoryTab" class="workspace-nav-item" type="button">
+            Backup History
+          </button>
+
+          <button
+            id="exportDiagnosticsButton"
+            class="workspace-nav-item"
+            type="button"
+          >
+            Export Diagnostics
+          </button>
+
+          <button
+            id="releaseNotesButton"
+            class="workspace-nav-item"
+            type="button"
+          >
+            Release Notes
+          </button>
+
+          <button
+            id="aboutApplicationButton"
+            class="workspace-nav-item"
+            type="button"
+          >
+            About
+          </button>
+        </div>
+      </div>
+      </nav>
+
+      <div class="workspace-navigation-tools">
+        <button
+          id="homeLayoutPreferencesButton"
+          class="command-palette-button"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="homeLayoutPreferencesOverlay"
+        >
+          <span aria-hidden="true">⚙️</span>
+          <span>Customize Home</span>
+        </button>
+
+        <button
+          id="notificationCenterButton"
+          class="notification-center-button"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="notificationCenterOverlay"
+          aria-label="Open notifications"
+          title="Notifications"
+        >
+          <span aria-hidden="true">🔔</span>
+          <span>Notifications</span>
+          <span id="notificationCenterBadge" class="notification-center-badge" hidden>0</span>
+        </button>
+
+        <button
+          id="commandPaletteButton"
+          class="command-palette-button"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="commandPaletteDialog"
+        >
+          <span aria-hidden="true">⌨️</span>
+          <span>Go to…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+      </div>
+    </div>
+
+    <section
+      id="homeWorkspace"
+      class="workspace active home-workspace"
+      aria-labelledby="homeWorkspaceTitle"
+    >
+      <section class="mission-hero">
+        <div class="mission-hero-copy">
+          <div id="applicationVersionBadge" class="mission-version-badge">
+            Version 1.7.0-dev.122 DEV
+          </div>
+
+          <h2
+            id="homeWorkspaceTitle"
+            class="mission-hero-title"
+          >
+            Digital Signage Manager
+          </h2>
+
+          <p id="missionHeroGreeting" class="mission-hero-greeting">
+            Preparing your operations summary…
+          </p>
+
+          <p class="mission-hero-description">
+            Your central workspace for schedules, content, player monitoring,
+            diagnostics, and controlled deployments.
+          </p>
+
+          <div class="mission-hero-metrics" aria-label="At-a-glance system summary">
+            <div class="mission-hero-metric">
+              <span class="mission-hero-metric-value" id="missionHeroPlayers">—</span>
+              <span class="mission-hero-metric-label">Players</span>
+            </div>
+            <div class="mission-hero-metric">
+              <span class="mission-hero-metric-value" id="missionHeroSchedules">—</span>
+              <span class="mission-hero-metric-label">Schedules</span>
+            </div>
+            <div class="mission-hero-metric">
+              <span class="mission-hero-metric-value" id="missionHeroImages">—</span>
+              <span class="mission-hero-metric-label">Images</span>
+            </div>
+            <div class="mission-hero-metric">
+              <span class="mission-hero-metric-value" id="missionHeroDeployment">—</span>
+              <span class="mission-hero-metric-label">Deployed</span>
+            </div>
+          </div>
+
+          <div class="mission-build-line">
+            <span id="applicationBuildLabel">Build 122</span>
+            <span aria-hidden="true">•</span>
+            <span id="missionEnvironmentLabel">Detecting Environment</span>
+          </div>
+        </div>
+
+        <div
+          id="missionHeroHealth"
+          class="mission-hero-health mission-health-waiting"
+        >
+          <div class="mission-health-label">
+            System Health
+          </div>
+
+          <div class="mission-health-score">
+            <span id="missionHeroHealthScore">—</span>
+            <small>/100</small>
+          </div>
+
+          <div
+            id="missionHeroHealthState"
+            class="mission-health-state"
+          >
+            Waiting for telemetry
+          </div>
+        </div>
+      </section>
+
+      <!--
+        =====================================================
+        VERSION 1.3 — BUILD 109
+        OPERATIONS SNAPSHOT
+        =====================================================
+      -->
+      <section
+        id="operationsSnapshot"
+        class="operations-snapshot"
+        aria-labelledby="operationsSnapshotTitle"
+      >
+        <div class="operations-snapshot-header">
+          <div>
+            <div class="eyebrow">Operations Center · Live snapshot</div>
+            <h3 id="operationsSnapshotTitle" class="operations-snapshot-title">
+              Today at a glance
+            </h3>
+          </div>
+
+          <span id="operationsSnapshotUpdated" class="operations-snapshot-updated">
+            Updating…
+          </span>
+        </div>
+
+        <div class="operations-snapshot-grid">
+          <article class="operations-snapshot-item">
+            <span class="operations-snapshot-label">Profile</span>
+            <strong id="snapshotProfile">—</strong>
+            <small id="snapshotProfileDetail">—</small>
+          </article>
+
+          <article class="operations-snapshot-item">
+            <span class="operations-snapshot-label">Store</span>
+            <strong id="snapshotStoreState">—</strong>
+            <small id="snapshotStoreDetail">—</small>
+          </article>
+
+          <article class="operations-snapshot-item">
+            <span class="operations-snapshot-label">Expected now</span>
+            <strong id="snapshotExpectedNow">—</strong>
+            <small id="snapshotExpectedNowDetail">—</small>
+          </article>
+
+          <article class="operations-snapshot-item">
+            <span class="operations-snapshot-label">Health</span>
+            <strong id="snapshotHealth">—</strong>
+            <small id="snapshotHealthDetail">Waiting for System Health</small>
+          </article>
+        </div>
+      </section>
+
+      <div class="release-candidate-banner" role="status">
+        <strong>Version 1.7.0-dev.122 · Development Preview</strong>
+        <span>Build 122 · Neutral branding preview. New backend not configured.</span>
+      </div>
+
+      <!--
+        =====================================================
+        VERSION 1.3 — BUILD 101
+        BUSINESS PROFILES
+        =====================================================
+      -->
+      <section
+        id="businessProfilePanel"
+        class="business-profile-panel business-profile-summer"
+        aria-labelledby="businessProfileTitle"
+      >
+        <div class="business-profile-header">
+          <div>
+            <div class="eyebrow">Version 1.3 · Business profiles</div>
+            <div class="business-profile-heading-row">
+              <span
+                id="businessProfileIcon"
+                class="business-profile-icon"
+                aria-hidden="true"
+              >☀️</span>
+
+              <div>
+                <h3
+                  id="businessProfileTitle"
+                  class="business-profile-title"
+                >
+                  Loading business profile
+                </h3>
+
+                <p
+                  id="businessProfileSummary"
+                  class="business-profile-summary"
+                >
+                  Determining today’s operating profile and business hours.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="businessProfileBadge"
+            class="business-profile-badge"
+          >
+            Checking
+          </div>
+        </div>
+
+        <div class="business-profile-grid">
+          <article class="business-profile-metric">
+            <span class="business-profile-metric-label">
+              Current profile
+            </span>
+            <strong id="businessProfileName">—</strong>
+            <small id="businessProfileSeasonRange">—</small>
+          </article>
+
+          <article class="business-profile-metric">
+            <span class="business-profile-metric-label">
+              Today’s hours
+            </span>
+            <strong id="businessProfileHours">—</strong>
+            <small id="businessProfileDay">—</small>
+          </article>
+
+          <article class="business-profile-metric">
+            <span class="business-profile-metric-label">
+              Business state
+            </span>
+            <strong id="businessProfileState">—</strong>
+            <small id="businessProfileStateDetail">—</small>
+          </article>
+
+          <article class="business-profile-metric">
+            <span class="business-profile-metric-label">
+              Next opening
+            </span>
+            <strong id="businessNextOpening">—</strong>
+            <small id="businessNextOpeningDetail">—</small>
+          </article>
+
+          <article class="business-profile-metric">
+            <span class="business-profile-metric-label">
+              Next closing
+            </span>
+            <strong id="businessNextClosing">—</strong>
+            <small id="businessNextClosingDetail">—</small>
+          </article>
+
+          <article class="business-profile-metric">
+            <span class="business-profile-metric-label">
+              Next profile
+            </span>
+            <strong id="businessProfileNext">—</strong>
+            <small id="businessProfileNextDetail">—</small>
+          </article>
+        </div>
+
+        <div
+          id="businessProfileSpecialNotice"
+          class="business-profile-special-notice"
+        >
+          Special / Holiday business-hours override: none configured.
+        </div>
+      </section>
+
+      <!--
+        =====================================================
+        VERSION 1.3 — BUILD 103
+        SCREEN INTELLIGENCE
+        =====================================================
+      -->
+      <section
+        id="screenIntelligencePanel"
+        class="screen-intelligence-panel screen-intelligence-waiting"
+        aria-labelledby="screenIntelligenceTitle"
+      >
+        <div class="screen-intelligence-header">
+          <div>
+            <div class="eyebrow">Milestone 3 · Screen intelligence</div>
+
+            <div class="screen-intelligence-heading-row">
+              <span
+                id="screenIntelligenceIcon"
+                class="screen-intelligence-icon"
+                aria-hidden="true"
+              >🖥️</span>
+
+              <div>
+                <h3
+                  id="screenIntelligenceTitle"
+                  class="screen-intelligence-title"
+                >
+                  Evaluating screen expectations
+                </h3>
+
+                <p
+                  id="screenIntelligenceSummary"
+                  class="screen-intelligence-summary"
+                >
+                  Business hours now determine which players are expected to operate.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="screenIntelligenceBadge"
+            class="screen-intelligence-badge"
+          >
+            Checking
+          </div>
+        </div>
+
+        <div class="screen-intelligence-grid">
+          <article class="screen-intelligence-metric">
+            <span class="screen-intelligence-metric-label">
+              Expected today
+            </span>
+            <strong id="screenExpectedTodayCount">—</strong>
+            <small id="screenExpectedTodayList">—</small>
+          </article>
+
+          <article class="screen-intelligence-metric">
+            <span class="screen-intelligence-metric-label">
+              Expected now
+            </span>
+            <strong id="screenExpectedNowCount">—</strong>
+            <small id="screenExpectedNowList">—</small>
+          </article>
+
+          <article class="screen-intelligence-metric">
+            <span class="screen-intelligence-metric-label">
+              Intentionally inactive
+            </span>
+            <strong id="screenInactiveCount">—</strong>
+            <small id="screenInactiveList">—</small>
+          </article>
+        </div>
+
+        <div
+          id="screenIntelligenceNotice"
+          class="screen-intelligence-notice"
+        >
+          Waiting for business-profile evaluation.
+        </div>
+
+        <section
+          id="scheduleRoutingPanel"
+          class="schedule-routing-panel"
+          aria-labelledby="scheduleRoutingTitle"
+        >
+          <div class="schedule-routing-header">
+            <div>
+              <div class="eyebrow">Build 111 · Automatic routing</div>
+              <h4 id="scheduleRoutingTitle" class="schedule-routing-title">
+                Profile-Aware Schedule Routing
+              </h4>
+              <p class="schedule-routing-description">
+                Four stable player URLs automatically follow the active season and weekday, including dedicated Summer Sunday schedules.
+              </p>
+            </div>
+
+            <span
+              id="scheduleRoutingProfileBadge"
+              class="schedule-routing-profile-badge"
+            >
+              Loading…
+            </span>
+          </div>
+
+          <div
+            id="scheduleRoutingList"
+            class="schedule-routing-list"
+          >
+            <div class="schedule-routing-empty">
+              Waiting for schedule routing information.
+            </div>
+          </div>
+
+          <div class="schedule-routing-notice">
+            Summer Sunday routes automatically to dedicated Sunday sources where configured. Legacy ArcadeWeek and ArcadeSunday URLs remain accepted and normalize to Arcade.
+          </div>
+
+          <section class="promo-rules-panel" aria-labelledby="promoRulesTitle">
+            <div class="promo-rules-header">
+              <div>
+                <div class="eyebrow">Version 1.4 · Optional recurring overrides</div>
+                <h5 id="promoRulesTitle" class="promo-rules-title">
+                  Recurring Promo Days
+                </h5>
+                <p class="promo-rules-description">
+                  Promo rules are disabled by default. When enabled, Holiday Overrides still have first priority.
+                </p>
+              </div>
+
+              <span id="promoRulesStatus" class="promo-rules-status">
+                Loading…
+              </span>
+            </div>
+
+            <div id="promoRulesList" class="promo-rules-list">
+              <div class="promo-rules-empty">Loading promo rules…</div>
+            </div>
+
+            <div class="promo-rules-actions">
+              <button id="addPromoRuleButton" class="button" type="button">
+                ＋ Add promo rule
+              </button>
+
+              <button id="reloadPromoRulesButton" class="button" type="button">
+                ↻ Reload
+              </button>
+
+              <button id="savePromoRulesButton" class="button button-primary" type="button">
+                Save promo settings
+              </button>
+            </div>
+
+            <div id="promoRulesMessage" class="promo-rules-message"></div>
+
+            <div class="schedule-routing-notice">
+              Default v1.4 rules: Golf on Wednesday → <strong>GolfPromoWednesday</strong>,
+              Arcade on Thursday → <strong>ArcadePromoThursday</strong>. Both start OFF.
+            </div>
+          </section>
+        </section>
+
+        <section
+          id="maintenanceModePanel"
+          class="maintenance-mode-panel"
+          aria-labelledby="maintenanceModeTitle"
+        >
+          <div class="maintenance-mode-header">
+            <div>
+              <div class="eyebrow">Build 104 · Manual exclusion</div>
+              <h4 id="maintenanceModeTitle" class="maintenance-mode-title">
+                Maintenance Mode
+              </h4>
+              <p class="maintenance-mode-description">
+                Temporarily exclude selected players from operational expectations
+                without changing Google Sheets, player URLs, or OptiSigns.
+              </p>
+            </div>
+
+            <button
+              id="maintenanceModeToggle"
+              class="button"
+              type="button"
+              aria-pressed="false"
+            >
+              Enable Maintenance Mode
+            </button>
+          </div>
+
+          <div class="maintenance-mode-toolbar">
+            <button
+              id="maintenanceSelectAllButton"
+              class="button"
+              type="button"
+            >
+              Select all
+            </button>
+
+            <button
+              id="maintenanceClearButton"
+              class="button"
+              type="button"
+            >
+              Clear selection
+            </button>
+
+            <span
+              id="maintenanceModeStatus"
+              class="maintenance-mode-status"
+            >
+              Disabled · no players excluded
+            </span>
+          </div>
+
+          <div
+            id="maintenanceScreenList"
+            class="maintenance-screen-list"
+            aria-label="Players available for maintenance exclusion"
+          ></div>
+
+          <div
+            id="maintenanceModeNotice"
+            class="maintenance-mode-notice"
+          >
+            Maintenance Mode is stored only in this browser and can be disabled at any time.
+          </div>
+        </section>
+      </section>
+
+      <section id="operationsIntelligence" class="operations-intelligence operations-intelligence-waiting" aria-labelledby="operationsIntelligenceTitle">
+        <div class="operations-intelligence-header">
+          <div>
+            <div class="eyebrow">Operations intelligence</div>
+            <div class="operations-intelligence-heading-row">
+              <span id="operationsIntelligenceIcon" class="operations-intelligence-icon" aria-hidden="true">⏳</span>
+              <div>
+                <h3 id="operationsIntelligenceTitle" class="operations-intelligence-title">Preparing store status</h3>
+                <p id="operationsIntelligenceSummary" class="operations-intelligence-summary">Waiting for player heartbeat data.</p>
+              </div>
+            </div>
+          </div>
+          <div id="operationsIntelligenceBadge" class="operations-intelligence-badge waiting">Checking</div>
+        </div>
+
+        <div class="operations-intelligence-grid">
+          <article class="operations-intelligence-metric">
+            <span class="operations-intelligence-metric-label">Scheduled players</span>
+            <strong id="operationsScheduledPlayers">—</strong>
+            <small id="operationsScheduledPlayersDetail">Evaluating today’s schedule</small>
+          </article>
+          <article
+            id="operationsVersionComplianceCard"
+            class="operations-intelligence-metric operations-intelligence-metric-interactive"
+            role="button"
+            tabindex="0"
+            aria-label="Open player version compliance details"
+          >
+            <span class="operations-intelligence-metric-label">Version compliance</span>
+            <strong id="operationsVersionCompliance">—</strong>
+            <small id="operationsVersionComplianceDetail">Waiting for versions</small>
+            <span class="operations-intelligence-metric-hint">View players →</span>
+          </article>
+          <article class="operations-intelligence-metric">
+            <span class="operations-intelligence-metric-label">Latest heartbeat</span>
+            <strong id="operationsLatestHeartbeat">—</strong>
+            <small id="operationsLatestHeartbeatDetail">No check-in measured yet</small>
+          </article>
+          <article class="operations-intelligence-metric">
+            <span class="operations-intelligence-metric-label">Deployment progress</span>
+            <strong id="operationsDeploymentProgress">—</strong>
+            <small id="operationsDeploymentProgressDetail">Reading rollout stages</small>
+          </article>
+        </div>
+
+        <div class="operations-deployment-track" aria-label="Deployment progress">
+          <div id="operationsDeploymentBar" class="operations-deployment-bar" style="width:0%"></div>
+        </div>
+
+        <div id="operationsVersionDrift" class="operations-version-drift" hidden></div>
+      </section>
+
+      <!-- VERSION 1.3 BUILD 107 — ANALYTICS FOUNDATION -->
+      <section
+        id="operationsAnalyticsPanel"
+        class="operations-analytics-panel"
+        aria-labelledby="operationsAnalyticsTitle"
+      >
+        <div class="operations-analytics-header">
+          <div>
+            <div class="eyebrow">Milestone 5 · Analytics</div>
+            <h3 id="operationsAnalyticsTitle" class="operations-analytics-title">Operational History</h3>
+            <p class="operations-analytics-summary">
+              Local health and expected-player availability trends collected while this Dashboard is open.
+            </p>
+          </div>
+
+          <div class="operations-analytics-actions">
+            <select id="operationsAnalyticsRange" class="manager-select operations-analytics-range">
+              <option value="hour">Last hour</option>
+              <option value="day" selected>Last 24 hours</option>
+              <option value="week">Last 7 days</option>
+            </select>
+
+            <button
+              id="exportOperationsAnalyticsButton"
+              class="button"
+              type="button"
+            >
+              Export CSV
+            </button>
+
+            <button id="clearOperationsAnalyticsButton" class="button" type="button">Clear history</button>
+          </div>
+        </div>
+
+        <div class="operations-analytics-grid">
+          <article class="operations-analytics-metric">
+            <span class="operations-analytics-metric-label">Average Health Score</span>
+            <strong id="analyticsAverageHealth">—</strong>
+            <small id="analyticsHealthDetail">Waiting for samples</small>
+          </article>
+
+          <article class="operations-analytics-metric">
+            <span class="operations-analytics-metric-label">Expected Player Uptime</span>
+            <strong id="analyticsExpectedUptime">—</strong>
+            <small id="analyticsUptimeDetail">Waiting for samples</small>
+          </article>
+
+          <article class="operations-analytics-metric">
+            <span class="operations-analytics-metric-label">Samples</span>
+            <strong id="analyticsSampleCount">0</strong>
+            <small id="analyticsSampleDetail">No history yet</small>
+          </article>
+
+          <article class="operations-analytics-metric">
+            <span class="operations-analytics-metric-label">Lowest Health</span>
+            <strong id="analyticsLowestHealth">—</strong>
+            <small id="analyticsLowestHealthDetail">No samples yet</small>
+          </article>
+        </div>
+
+        <div class="operations-analytics-chart">
+          <div class="operations-analytics-chart-header">
+            <span>Health Score trend</span>
+            <span id="analyticsChartRangeLabel">Last 24 hours</span>
+          </div>
+          <div id="analyticsHealthBars" class="operations-analytics-bars" aria-label="Health Score history">
+            <div class="operations-analytics-empty">History will appear as samples are collected.</div>
+          </div>
+        </div>
+
+        <div class="operations-analytics-report">
+          <div class="operations-analytics-chart-header">
+            <span>Per-screen expected uptime</span>
+            <span id="analyticsScreenReportRangeLabel">Last 24 hours</span>
+          </div>
+
+          <div class="operations-analytics-table-wrap">
+            <table class="operations-analytics-table">
+              <thead>
+                <tr>
+                  <th>Screen</th>
+                  <th>Expected samples</th>
+                  <th>Online samples</th>
+                  <th>Uptime</th>
+                </tr>
+              </thead>
+
+              <tbody id="analyticsScreenUptimeBody">
+                <tr>
+                  <td colspan="4">No business-window samples yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="operationsAnalyticsNotice" class="operations-analytics-notice">
+          Analytics are stored only in this browser. Player uptime starts after a successful live heartbeat refresh, preventing startup warm-up from counting as downtime.
+        </div>
+      </section>
+
+      <!--
+        =====================================================
+        MISSION CONTROL — STEP 1E: CONFIDENCE BANNER
+        =====================================================
+      -->
+      <button
+        id="missionConfidenceBanner"
+        data-home-section="confidence"
+        class="mission-confidence-banner mission-confidence-waiting"
+        type="button"
+        aria-label="Open System Health"
+      >
+        <span
+          id="missionConfidenceIcon"
+          class="mission-confidence-icon"
+          aria-hidden="true"
+        >
+          ⏳
+        </span>
+
+        <span class="mission-confidence-content">
+          <span
+            id="missionConfidenceTitle"
+            class="mission-confidence-title"
+          >
+            Completing daily checks
+          </span>
+
+          <span
+            id="missionConfidenceSummary"
+            class="mission-confidence-summary"
+          >
+            Waiting for schedules, telemetry, and player status.
+          </span>
+
+          <span
+            id="missionConfidenceDetails"
+            class="mission-confidence-details"
+          >
+            This summary will update automatically.
+          </span>
+        </span>
+
+        <span class="mission-confidence-action">
+          View details →
+        </span>
+      </button>
+
+      <section class="mission-status-section" data-home-section="status">
+        <div class="mission-section-heading">
+          <div>
+            <div class="eyebrow">
+              Live overview
+            </div>
+
+            <h3 class="mission-section-title">
+              Platform status
+            </h3>
+          </div>
+
+          <div
+            id="missionStatusUpdated"
+            class="mission-status-updated"
+          >
+            Waiting for dashboard data
+          </div>
+        </div>
+
+        <div class="mission-status-grid">
+          <article
+            id="missionAppsScriptCard"
+            class="mission-status-card mission-status-waiting"
+          >
+            <div class="mission-status-icon">⚙️</div>
+            <div class="mission-status-label">Apps Script</div>
+            <div
+              id="missionAppsScriptValue"
+              class="mission-status-value"
+            >
+              Checking
+            </div>
+            <div
+              id="missionAppsScriptDetail"
+              class="mission-status-detail"
+            >
+              Waiting for connection test
+            </div>
+          </article>
+
+          <article
+            id="missionGitHubCard"
+            class="mission-status-card mission-status-waiting"
+          >
+            <div class="mission-status-icon">🌐</div>
+            <div class="mission-status-label">GitHub Pages</div>
+            <div
+              id="missionGitHubValue"
+              class="mission-status-value"
+            >
+              Checking
+            </div>
+            <div
+              id="missionGitHubDetail"
+              class="mission-status-detail"
+            >
+              Waiting for page verification
+            </div>
+          </article>
+
+          <article
+            id="missionPlayersCard"
+            class="mission-status-card mission-status-waiting"
+          >
+            <div class="mission-status-icon">📺</div>
+            <div class="mission-status-label">Players</div>
+            <div
+              id="missionPlayersValue"
+              class="mission-status-value"
+            >
+              —
+            </div>
+            <div
+              id="missionPlayersDetail"
+              class="mission-status-detail"
+            >
+              Waiting for heartbeat data
+            </div>
+          </article>
+
+          <article
+            id="missionCacheCard"
+            class="mission-status-card mission-status-waiting"
+          >
+            <div class="mission-status-icon">💾</div>
+            <div class="mission-status-label">Cache</div>
+            <div
+              id="missionCacheValue"
+              class="mission-status-value"
+            >
+              —
+            </div>
+            <div
+              id="missionCacheDetail"
+              class="mission-status-detail"
+            >
+              Waiting for telemetry
+            </div>
+          </article>
+
+          <article
+            id="missionBackupCard"
+            class="mission-status-card mission-status-waiting"
+          >
+            <div class="mission-status-icon">🛡️</div>
+            <div class="mission-status-label">Recovery</div>
+            <div
+              id="missionBackupValue"
+              class="mission-status-value"
+            >
+              Checking
+            </div>
+            <div
+              id="missionBackupDetail"
+              class="mission-status-detail"
+            >
+              Waiting for snapshot status
+            </div>
+          </article>
+
+          <article
+            id="missionSchedulesCard"
+            class="mission-status-card mission-status-waiting"
+          >
+            <div class="mission-status-icon">📅</div>
+            <div class="mission-status-label">Schedules</div>
+            <div
+              id="missionSchedulesValue"
+              class="mission-status-value"
+            >
+              —
+            </div>
+            <div
+              id="missionSchedulesDetail"
+              class="mission-status-detail"
+            >
+              Waiting for schedule data
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!--
+        =====================================================
+        MISSION CONTROL — STEP 1D: QUICK ACTIONS
+        =====================================================
+      -->
+      <section class="mission-quick-actions-section" data-home-section="quickActions">
+        <div class="mission-section-heading">
+          <div>
+            <div class="eyebrow">
+              Shortcuts
+            </div>
+
+            <h3 class="mission-section-title">
+              Quick Actions
+            </h3>
+          </div>
+
+          <div
+            id="missionGreeting"
+            class="mission-greeting"
+          >
+            Welcome back.
+          </div>
+        </div>
+
+        <div class="mission-quick-actions-grid">
+          <button
+            class="mission-action-card"
+            type="button"
+            data-mission-workspace="manager"
+          >
+            <span class="mission-action-icon">📅</span>
+            <span class="mission-action-title">Schedule Manager</span>
+            <span class="mission-action-description">
+              Edit and publish screen schedules.
+            </span>
+            <span
+              id="missionScheduleActionStatus"
+              class="mission-action-status"
+            >
+              Checking schedules
+            </span>
+            <span class="mission-action-open">Open →</span>
+          </button>
+
+          <button
+            class="mission-action-card"
+            type="button"
+            data-mission-workspace="dailyCalendar"
+          >
+            <span class="mission-action-icon">📆</span>
+            <span class="mission-action-title">Daily Schedule</span>
+            <span class="mission-action-description">
+              Review today’s calendar and active events.
+            </span>
+            <span class="mission-action-status">
+              View timeline
+            </span>
+            <span class="mission-action-open">Open →</span>
+          </button>
+
+          <button
+            class="mission-action-card"
+            type="button"
+            data-mission-workspace="images"
+          >
+            <span class="mission-action-icon">🖼️</span>
+            <span class="mission-action-title">Image Library</span>
+            <span class="mission-action-description">
+              Browse and validate GitHub signage assets.
+            </span>
+            <span
+              id="missionImagesActionStatus"
+              class="mission-action-status"
+            >
+              Browse assets
+            </span>
+            <span class="mission-action-open">Open →</span>
+          </button>
+
+          <button
+            class="mission-action-card"
+            type="button"
+            data-mission-workspace="systemHealth"
+          >
+            <span class="mission-action-icon">❤️</span>
+            <span class="mission-action-title">System Health</span>
+            <span class="mission-action-description">
+              Open telemetry, diagnostics, and player monitoring.
+            </span>
+            <span
+              id="missionHealthActionStatus"
+              class="mission-action-status"
+            >
+              Waiting for score
+            </span>
+            <span class="mission-action-open">Open →</span>
+          </button>
+
+          <button
+            class="mission-action-card"
+            type="button"
+            data-mission-workspace="systemHealth"
+            data-mission-health-anchor="rollout"
+          >
+            <span class="mission-action-icon">🚀</span>
+            <span class="mission-action-title">Rollout Assistant</span>
+            <span class="mission-action-description">
+              Test and deploy players one screen at a time.
+            </span>
+            <span
+              id="missionRolloutActionStatus"
+              class="mission-action-status"
+            >
+              Review deployment
+            </span>
+            <span class="mission-action-open">Open →</span>
+          </button>
+
+          <button
+            class="mission-action-card"
+            type="button"
+            data-mission-workspace="calendar"
+          >
+            <span class="mission-action-icon">🎄</span>
+            <span class="mission-action-title">Holiday Calendar</span>
+            <span class="mission-action-description">
+              Review holiday dates and special schedule rules.
+            </span>
+            <span class="mission-action-status">
+              Manage holidays
+            </span>
+            <span class="mission-action-open">Open →</span>
+          </button>
+        </div>
+      </section>
+
+      <!--
+        =====================================================
+        MISSION CONTROL — STEP 1F: RECENT ACTIVITY
+        =====================================================
+      -->
+      <section class="mission-recent-section" data-home-section="recentActivity">
+        <div class="mission-section-heading">
+          <div>
+            <div class="eyebrow">
+              Timeline
+            </div>
+
+            <h3 class="mission-section-title">
+              Recent Activity
+            </h3>
+          </div>
+
+          <button
+            id="refreshMissionActivityButton"
+            class="button"
+            type="button"
+          >
+            Refresh activity
+          </button>
+        </div>
+
+        <div
+          id="missionRecentActivityList"
+          class="mission-recent-list"
+        >
+          <div class="mission-recent-empty">
+            Waiting for dashboard activity.
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section
+      id="controlCenterWorkspace"
+      class="workspace"
+    >
+      <section class="operations-panel">
+        <div class="operations-heading">
+          <div>
+            <h2
+              id="operationsGreeting"
+              class="operations-greeting"
+            >
+              Welcome
+            </h2>
+
+            <div
+              id="operationsDate"
+              class="operations-date"
+            >
+              Loading today’s information…
+            </div>
+          </div>
+
+          <div class="operations-clock">
+            <div class="operations-clock-label">
+              Local time
+            </div>
+
+            <div id="operationsClock">
+              --:--:--
+            </div>
+          </div>
+        </div>
+
+        <div class="operations-grid">
+          <article class="operation-item">
+            <div class="operation-label">
+              Screens ready
+            </div>
+
+            <div
+              id="operationsScreens"
+              class="operation-value system-good"
+            >
+              0 / 0
+            </div>
+
+            <div class="operation-detail">
+              Successfully loaded
+            </div>
+          </article>
+
+          <article class="operation-item">
+            <div class="operation-label">
+              Holiday status
+            </div>
+
+            <div
+              id="operationsHoliday"
+              class="operation-value"
+            >
+              None
+            </div>
+
+            <div
+              id="operationsHolidayDetail"
+              class="operation-detail"
+            >
+              Regular schedules
+            </div>
+          </article>
+
+          <article class="operation-item">
+            <div class="operation-label">
+              Changes today
+            </div>
+
+            <div
+              id="operationsChanges"
+              class="operation-value"
+            >
+              0
+            </div>
+
+            <div class="operation-detail">
+              Across all screens
+            </div>
+          </article>
+
+          <article class="operation-item">
+            <div class="operation-label">
+              First change
+            </div>
+
+            <div
+              id="operationsFirst"
+              class="operation-value"
+            >
+              —
+            </div>
+
+            <div
+              id="operationsFirstDetail"
+              class="operation-detail"
+            >
+              No schedule loaded
+            </div>
+          </article>
+
+          <article class="operation-item">
+            <div class="operation-label">
+              Last change
+            </div>
+
+            <div
+              id="operationsLast"
+              class="operation-value"
+            >
+              —
+            </div>
+
+            <div
+              id="operationsLastDetail"
+              class="operation-detail"
+            >
+              No schedule loaded
+            </div>
+          </article>
+
+          <article class="operation-item">
+            <div class="operation-label">
+              Next change
+            </div>
+
+            <div
+              id="operationsNext"
+              class="operation-value next-change"
+            >
+              —
+            </div>
+
+            <div
+              id="operationsNextDetail"
+              class="operation-detail"
+            >
+              Waiting for schedules
+            </div>
+          </article>
+        </div>
+      </section>
+
+
+      <section
+        id="offlineModeBanner"
+        class="offline-mode-banner"
+      >
+        <div>
+          <strong>
+            Offline snapshot mode
+          </strong>
+
+          <div id="offlineModeDescription">
+            Apps Script is unavailable. Showing the last synchronized data.
+          </div>
+        </div>
+
+        <div
+          id="offlineModeAge"
+          class="offline-mode-age"
+        >
+          —
+        </div>
+      </section>
+
+      <section class="system-banner">
+        <div class="system-health">
+          <span
+            id="healthDot"
+            class="health-dot"
+          ></span>
+
+          <div>
+            <div
+              id="healthTitle"
+              class="health-title"
+            >
+              Loading system status
+            </div>
+
+            <div
+              id="healthDescription"
+              class="health-description"
+            >
+              Connecting to Apps Script…
+            </div>
+          </div>
+        </div>
+
+        <div class="global-next">
+          <div class="global-next-label">
+            Next global change
+          </div>
+
+          <div
+            id="globalNextChange"
+            class="global-next-value"
+          >
+            —
+          </div>
+        </div>
+      </section>
+
+      <section class="summary-grid">
+        <article class="summary-card">
+          <div class="summary-label">
+            Screens configured
+          </div>
+
+          <div
+            id="screenCount"
+            class="summary-value"
+          >
+            0
+          </div>
+
+          <div class="summary-small">
+            Google Sheet schedule tabs
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-label">
+            Loaded successfully
+          </div>
+
+          <div
+            id="loadedCount"
+            class="summary-value"
+          >
+            0
+          </div>
+
+          <div class="summary-small">
+            Schedules responding
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-label">
+            Regular schedules
+          </div>
+
+          <div
+            id="regularCount"
+            class="summary-value"
+          >
+            0
+          </div>
+
+          <div class="summary-small">
+            Standard programming
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-label">
+            Holiday overrides
+          </div>
+
+          <div
+            id="holidayCount"
+            class="summary-value"
+          >
+            0
+          </div>
+
+          <div class="summary-small">
+            Temporary schedules active
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-label">
+            Warnings or errors
+          </div>
+
+          <div
+            id="errorCount"
+            class="summary-value"
+          >
+            0
+          </div>
+
+          <div class="summary-small">
+            Missing images or feeds
+          </div>
+        </article>
+      </section>
+
+      <section
+        id="screenGrid"
+        class="screen-grid"
+      ></section>
+
+      <section class="upcoming-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Upcoming changes</h2>
+
+            <div class="panel-description">
+              The next scheduled change for every screen
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="upcomingList"
+          class="upcoming-list"
+        >
+          <div class="muted">
+            Loading schedules…
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section
+      id="scheduleManagerWorkspace"
+      class="workspace"
+    >
+      <section class="schedule-manager">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">
+              Dashboard V3
+            </div>
+
+            <h2 class="manager-title">
+              Schedule Manager
+            </h2>
+
+            <p class="manager-description">
+              Review the schedule currently supplied to each signage screen.
+              Editing and saving will be enabled in the next stage.
+            </p>
+          </div>
+
+          <div
+            id="managerModeStatus"
+            class="manager-status"
+          >
+            Read-only
+          </div>
+        </div>
+
+        <section class="schedule-templates">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                V3.1 templates
+              </div>
+
+              <h3 style="margin:5px 0 0;">
+                Reusable schedule templates
+              </h3>
+
+              <p class="manager-description">
+                Save a live schedule or local draft as a reusable browser template.
+                Applying a template creates an unsaved draft only.
+              </p>
+            </div>
+
+            <div class="manager-status">
+              Local only
+            </div>
+          </div>
+
+          <div class="template-toolbar">
+            <label class="template-field">
+              <span class="manager-label">
+                Template name
+              </span>
+
+              <input
+                id="scheduleTemplateNameInput"
+                class="manager-input"
+                type="text"
+                maxlength="80"
+                placeholder="Example: Arcade closing schedule"
+              >
+            </label>
+
+            <button
+              id="saveScheduleTemplateButton"
+              class="button"
+              type="button"
+            >
+              Save current as template
+            </button>
+          </div>
+
+          <div
+            id="scheduleTemplateList"
+            class="template-list"
+          ></div>
+
+          <section
+            id="scheduleTemplatePreview"
+            class="template-preview"
+          >
+            <div class="manager-header">
+              <div>
+                <div class="eyebrow">
+                  Template preview
+                </div>
+
+                <div
+                  id="scheduleTemplatePreviewTitle"
+                  class="manager-stat-value"
+                >
+                  —
+                </div>
+              </div>
+
+              <button
+                id="closeScheduleTemplatePreviewButton"
+                class="button"
+                type="button"
+              >
+                Close preview
+              </button>
+            </div>
+
+            <pre id="scheduleTemplatePreviewJson"></pre>
+          </section>
+        </section>
+
+        <section class="manager-github-scan">
+          <div
+            id="managerGitHubScanStatus"
+            class="manager-github-scan-text"
+          >
+            Scan GitHub to validate filenames and load the image picker.
+          </div>
+
+          <button
+            id="managerGitHubScanButton"
+            class="button"
+            type="button"
+          >
+            Scan GitHub images
+          </button>
+
+          <button
+            id="openImageLibraryButton"
+            class="button"
+            type="button"
+          >
+            Open Image Library
+          </button>
+        </section>
+
+        <section class="schedule-integrity">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                V3.1 integrity
+              </div>
+
+              <h3 style="margin:5px 0 0;">
+                Schedule integrity checks
+              </h3>
+
+              <p class="manager-description">
+                Detects overlapping temporary rows, fallback gaps, and schedules with no permanent fallback row.
+              </p>
+            </div>
+
+            <button
+              id="runIntegrityCheckButton"
+              class="button"
+              type="button"
+            >
+              Run checks
+            </button>
+          </div>
+
+          <section class="integrity-summary">
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Temporary rows
+              </div>
+
+              <div
+                id="integrityTemporaryCount"
+                class="manager-stat-value"
+              >
+                0
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Overlaps
+              </div>
+
+              <div
+                id="integrityOverlapCount"
+                class="manager-stat-value"
+              >
+                0
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Fallback gaps
+              </div>
+
+              <div
+                id="integrityGapCount"
+                class="manager-stat-value"
+              >
+                0
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Fallback row
+              </div>
+
+              <div
+                id="integrityPersistentStatus"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+          </section>
+
+          <div
+            id="integrityList"
+            class="integrity-list"
+          >
+            <div class="integrity-item">
+              Select a screen and run the checks.
+            </div>
+          </div>
+        </section>
+
+        <section class="schedule-simulator">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                V3.1 simulator
+              </div>
+
+              <h3 style="margin:5px 0 0;">
+                Test schedule at a specific time
+              </h3>
+
+              <p class="manager-description">
+                This preview is read-only and does not change the live clock or Google Sheets.
+              </p>
+            </div>
+
+            <div class="manager-status">
+              Simulation
+            </div>
+          </div>
+
+          <div class="simulator-toolbar">
+            <label class="simulator-field">
+              <span class="manager-label">
+                Test time
+              </span>
+
+              <input
+                id="simulatorTimeInput"
+                class="manager-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="5"
+                placeholder="HH:MM"
+              >
+            </label>
+
+            <button
+              id="simulateScheduleButton"
+              class="button button-primary"
+              type="button"
+            >
+              Run simulation
+            </button>
+
+            <button
+              id="simulateNowButton"
+              class="button"
+              type="button"
+            >
+              Use current time
+            </button>
+          </div>
+
+          <section class="simulator-result">
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Selected image
+              </div>
+
+              <div
+                id="simulatorSelectedImage"
+                class="manager-stat-value manager-filename"
+              >
+                —
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Start time
+              </div>
+
+              <div
+                id="simulatorStartTime"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                End time
+              </div>
+
+              <div
+                id="simulatorEndTime"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Selection type
+              </div>
+
+              <div
+                id="simulatorSelectionType"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+          </section>
+
+          <div
+            id="simulatorDecision"
+            class="simulator-decision"
+          >
+            Choose a time and run the simulation.
+          </div>
+        </section>
+
+        <div class="manager-toolbar">
+          <label class="manager-field">
+            <span class="manager-label">
+              Screen
+            </span>
+
+            <select
+              id="managerScreenSelect"
+              class="manager-select"
+            ></select>
+          </label>
+
+          <button
+            id="reloadManagerButton"
+            class="button"
+            type="button"
+          >
+            ↻ Reload schedule
+          </button>
+
+          <a
+            id="managerOpenScreen"
+            class="button button-primary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open screen
+          </a>
+        </div>
+
+        <section class="manager-overview">
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Schedule source
+            </div>
+
+            <div
+              id="managerSource"
+              class="manager-stat-value"
+            >
+              —
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Entries
+            </div>
+
+            <div
+              id="managerEntryCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Current image
+            </div>
+
+            <div
+              id="managerCurrentImage"
+              class="manager-stat-value manager-filename"
+            >
+              —
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Next change
+            </div>
+
+            <div
+              id="managerNextChange"
+              class="manager-stat-value"
+            >
+              —
+            </div>
+          </article>
+        </section>
+
+        <div
+          id="scheduleDraftRecoveryBanner"
+          class="draft-recovery-banner"
+        >
+          <div id="scheduleDraftRecoveryText">
+            A saved local draft is available.
+          </div>
+
+          <div class="draft-recovery-actions">
+            <button
+              id="restoreScheduleDraftButton"
+              class="button button-primary"
+              type="button"
+            >
+              Restore draft
+            </button>
+
+            <button
+              id="discardStoredScheduleDraftButton"
+              class="button"
+              type="button"
+            >
+              Discard stored draft
+            </button>
+          </div>
+        </div>
+
+        <div class="manager-editing-toolbar">
+          <div class="manager-edit-note">
+            Changes in this step stay only in your browser and are not sent to Google Sheets.
+            <span
+              id="managerDirtyIndicator"
+              class="manager-dirty-indicator"
+            >
+              Unsaved changes
+            </span>
+          </div>
+
+          <button
+            id="managerEditButton"
+            class="button button-primary"
+            type="button"
+          >
+            ✎ Enable editing
+          </button>
+
+          <button
+            id="managerAddRowButton"
+            class="button"
+            type="button"
+            disabled
+          >
+            ＋ Add row
+          </button>
+
+          <button
+            id="managerDiscardButton"
+            class="button"
+            type="button"
+            disabled
+          >
+            Undo local changes
+          </button>
+
+          <button
+            id="managerSaveButton"
+            class="button manager-save-button"
+            type="button"
+            disabled
+          >
+            Save to Google Sheets
+          </button>
+        </div>
+
+        <div
+          id="managerValidation"
+          class="manager-validation"
+        ></div>
+
+        <div
+          id="managerRepositoryWarning"
+          class="repository-save-warning"
+        ></div>
+
+        <div
+          id="managerSaveMessage"
+          class="manager-save-message"
+        ></div>
+
+        <div class="schedule-table-wrapper">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Start time</th>
+                <th>End time</th>
+                <th>Image filename</th>
+                <th>Fade</th>
+                <th>Status</th>
+                <th>Preview</th>
+                <th>Actions</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="managerScheduleBody">
+              <tr>
+                <td
+                  colspan="8"
+                  class="manager-empty"
+                >
+                  Select a screen to load its schedule.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+
+    <section id="holidayScheduleManagerWorkspace" class="workspace">
+      <section class="holiday-schedule-manager">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">Build 118 · Safer special-day routing</div>
+            <h2 class="manager-title">Holiday Schedule Manager</h2>
+            <p class="manager-description">Manage date-specific business hours and choose approved reusable schedule tabs from controlled dropdowns. Holiday Schedules have priority over legacy Holiday Overrides, Promo Rules, and normal profile routing.</p>
+          </div>
+          <div id="holidayScheduleManagerStatus" class="manager-status">Loading…</div>
+        </div>
+
+        <div class="holiday-schedule-manager-actions">
+          <button id="holidayScheduleAddButton" class="button" type="button" disabled>＋ Add special day</button>
+          <button id="holidayScheduleReloadButton" class="button" type="button">↻ Reload</button>
+          <button id="holidayScheduleSaveButton" class="button button-primary" type="button" disabled>Save Holiday Schedules</button>
+        </div>
+        <div id="holidayScheduleManagerMessage" class="promo-rules-message"></div>
+        <div class="holiday-schedule-table-wrap">
+          <table class="holiday-schedule-table">
+            <thead>
+              <tr class="holiday-schedule-group-row">
+                <th colspan="2" class="holiday-group-special">Special day</th>
+                <th colspan="2" class="holiday-group-hours">Business hours</th>
+                <th colspan="4" class="holiday-group-tabs">Schedule tabs (reusable tabs)</th>
+                <th colspan="2" class="holiday-group-status">Status</th>
+                <th class="holiday-group-actions">Actions</th>
+              </tr>
+              <tr class="holiday-schedule-column-row">
+                <th>Date</th><th>Label</th><th>Open</th><th>Close</th><th>Arcade Tab</th><th>Golf Tab</th><th>Slush Tab</th><th>infoArcade Tab</th><th>Closed</th><th>Enabled</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="holidayScheduleManagerBody"><tr><td colspan="11" class="manager-empty">Loading Holiday Schedule Days…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="schedule-routing-notice"><strong>Build 118:</strong> source tabs are selected from screen-specific approved lists to prevent typing mistakes. CLOSED days still preserve their selected source tabs underneath. Changes are written to the <strong>Holiday Schedule Days</strong> Google Sheets tab; reusable schedule tabs themselves are not modified here.</div>
+      </section>
+    </section>
+
+    <section
+      id="holidayManagerWorkspace"
+      class="workspace"
+    >
+      <section class="holiday-manager">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">
+              Dashboard V3
+            </div>
+
+            <h2 class="manager-title">
+              Holiday Override Manager
+            </h2>
+
+            <p class="manager-description">
+              Review every row in the Holiday Overrides tab. This stage is read-only;
+              editing and saving will be added after the view is confirmed stable.
+            </p>
+          </div>
+
+          <div
+            id="holidayModeStatus"
+            class="manager-status"
+          >
+            Read-only
+          </div>
+        </div>
+
+        <div class="holiday-toolbar">
+          <label class="holiday-filter-field">
+            <span class="manager-label">
+              Screen
+            </span>
+
+            <select
+              id="holidayScreenFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All screens
+              </option>
+            </select>
+          </label>
+
+          <label class="holiday-filter-field">
+            <span class="manager-label">
+              Status
+            </span>
+
+            <select
+              id="holidayStatusFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All statuses
+              </option>
+
+              <option value="active">
+                Active
+              </option>
+
+              <option value="upcoming">
+                Upcoming
+              </option>
+
+              <option value="expired">
+                Expired
+              </option>
+
+              <option value="invalid">
+                Invalid
+              </option>
+            </select>
+          </label>
+
+          <button
+            id="reloadHolidayButton"
+            class="button"
+            type="button"
+          >
+            ↻ Reload special days
+          </button>
+        </div>
+
+        <section class="manager-github-scan">
+          <div
+            id="holidayGitHubScanStatus"
+            class="manager-github-scan-text"
+          >
+            Scan GitHub to validate Holiday Override filenames and load the image picker.
+          </div>
+
+          <button
+            id="holidayGitHubScanButton"
+            class="button"
+            type="button"
+          >
+            Scan GitHub images
+          </button>
+
+          <button
+            id="holidayOpenImageLibraryButton"
+            class="button"
+            type="button"
+          >
+            Open Image Library
+          </button>
+        </section>
+
+        <div
+          id="holidayDraftRecoveryBanner"
+          class="draft-recovery-banner"
+        >
+          <div id="holidayDraftRecoveryText">
+            A saved Holiday Override draft is available.
+          </div>
+
+          <div class="draft-recovery-actions">
+            <button
+              id="restoreHolidayDraftButton"
+              class="button button-primary"
+              type="button"
+            >
+              Restore draft
+            </button>
+
+            <button
+              id="discardStoredHolidayDraftButton"
+              class="button"
+              type="button"
+            >
+              Discard stored draft
+            </button>
+          </div>
+        </div>
+
+        <div class="holiday-editing-toolbar">
+          <div class="holiday-edit-note">
+            Changes stay local until you press Save.
+            <span
+              id="holidayDirtyIndicator"
+              class="holiday-dirty-indicator"
+            >
+              Unsaved changes
+            </span>
+          </div>
+
+          <button
+            id="holidayEditButton"
+            class="button button-primary"
+            type="button"
+          >
+            ✎ Enable editing
+          </button>
+
+          <button
+            id="holidayAddRowButton"
+            class="button"
+            type="button"
+            disabled
+          >
+            ＋ Add override
+          </button>
+
+          <button
+            id="holidayDiscardButton"
+            class="button"
+            type="button"
+            disabled
+          >
+            Undo local changes
+          </button>
+
+          <button
+            id="holidaySaveButton"
+            class="button holiday-save-button"
+            type="button"
+            disabled
+          >
+            Save Holiday Overrides
+          </button>
+        </div>
+
+        <div
+          id="holidayValidation"
+          class="holiday-validation"
+        ></div>
+
+        <div
+          id="holidayRepositoryWarning"
+          class="repository-save-warning"
+        ></div>
+
+        <div
+          id="holidaySaveMessage"
+          class="holiday-save-message"
+        ></div>
+
+        <section class="holiday-summary-grid">
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Total rows
+            </div>
+
+            <div
+              id="holidayTotalCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Active now
+            </div>
+
+            <div
+              id="holidayActiveCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Upcoming
+            </div>
+
+            <div
+              id="holidayUpcomingCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Invalid rows
+            </div>
+
+            <div
+              id="holidayInvalidCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+        </section>
+
+        <div class="schedule-table-wrapper">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Screen</th>
+                <th>Date range</th>
+                <th>Start time</th>
+                <th>End time</th>
+                <th>Image filename</th>
+                <th>Fade</th>
+                <th>Status</th>
+                <th>Preview</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="holidayTableBody">
+              <tr>
+                <td
+                  colspan="10"
+                  class="manager-empty"
+                >
+                  Open this workspace to load Holiday Overrides.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section
+      id="backupHistoryWorkspace"
+      class="workspace"
+    >
+      <section class="backup-manager">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">
+              Dashboard V3
+            </div>
+
+            <h2 class="manager-title">
+              Backup History
+            </h2>
+
+            <p class="manager-description">
+              Review the automatic backups created before regular schedule and
+              Holiday Override saves. Restoration will be added after this history
+              view is verified.
+            </p>
+          </div>
+
+          <div class="manager-status">
+            Read-only
+          </div>
+        </div>
+
+        <div class="backup-toolbar">
+          <label class="backup-filter-field">
+            <span class="manager-label">
+              Backup type
+            </span>
+
+            <select
+              id="backupTypeFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All backups
+              </option>
+
+              <option value="regular">
+                Regular schedules
+              </option>
+
+              <option value="holiday">
+                Holiday Overrides
+              </option>
+            </select>
+          </label>
+
+          <label class="backup-filter-field">
+            <span class="manager-label">
+              Screen
+            </span>
+
+            <select
+              id="backupScreenFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All screens
+              </option>
+            </select>
+          </label>
+
+          <button
+            id="reloadBackupsButton"
+            class="button"
+            type="button"
+          >
+            ↻ Reload backups
+          </button>
+        </div>
+
+        <section class="backup-summary-grid">
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Total backups
+            </div>
+
+            <div
+              id="backupTotalCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Regular schedules
+            </div>
+
+            <div
+              id="backupRegularCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Holiday Overrides
+            </div>
+
+            <div
+              id="backupHolidayCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Latest backup
+            </div>
+
+            <div
+              id="backupLatestTime"
+              class="manager-stat-value manager-filename"
+            >
+              —
+            </div>
+          </article>
+        </section>
+
+        <div class="schedule-table-wrapper">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Timestamp</th>
+                <th>Type</th>
+                <th>Screen</th>
+                <th>Rows</th>
+                <th>Saved data</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+
+            <tbody id="backupTableBody">
+              <tr>
+                <td
+                  colspan="7"
+                  class="manager-empty"
+                >
+                  Open this workspace to load backup history.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section
+          id="backupDetails"
+          class="backup-details hidden"
+        >
+          <div class="backup-details-header">
+            <div>
+              <div class="eyebrow">
+                Selected backup
+              </div>
+
+              <div
+                id="backupDetailsTitle"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button
+                id="prepareRestoreButton"
+                class="button button-primary"
+                type="button"
+              >
+                Prepare restore preview
+              </button>
+
+              <button
+                id="closeBackupDetailsButton"
+                class="button"
+                type="button"
+              >
+                Close details
+              </button>
+            </div>
+          </div>
+
+          <pre id="backupDetailsJson"></pre>
+
+          <section
+            id="restorePreview"
+            class="restore-preview"
+          >
+            <div class="restore-preview-header">
+              <div>
+                <div class="eyebrow">
+                  Read-only comparison
+                </div>
+
+                <h3
+                  id="restorePreviewTitle"
+                  style="margin:5px 0 0;"
+                >
+                  Restore preview
+                </h3>
+              </div>
+
+              <button
+                id="closeRestorePreviewButton"
+                class="button"
+                type="button"
+              >
+                Close preview
+              </button>
+            </div>
+
+            <section class="restore-preview-grid">
+              <article class="manager-stat">
+                <div class="manager-stat-label">
+                  Destination
+                </div>
+
+                <div
+                  id="restoreDestination"
+                  class="manager-stat-value manager-filename"
+                >
+                  —
+                </div>
+              </article>
+
+              <article class="manager-stat">
+                <div class="manager-stat-label">
+                  Current rows
+                </div>
+
+                <div
+                  id="restoreCurrentRows"
+                  class="manager-stat-value"
+                >
+                  0
+                </div>
+              </article>
+
+              <article class="manager-stat">
+                <div class="manager-stat-label">
+                  Backup rows
+                </div>
+
+                <div
+                  id="restoreBackupRows"
+                  class="manager-stat-value"
+                >
+                  0
+                </div>
+              </article>
+
+              <article class="manager-stat">
+                <div class="manager-stat-label">
+                  Differences
+                </div>
+
+                <div
+                  id="restoreDifferenceCount"
+                  class="manager-stat-value"
+                >
+                  0
+                </div>
+              </article>
+            </section>
+
+            <div class="restore-comparison">
+              <section class="restore-column">
+                <h3>Current live data</h3>
+
+                <pre
+                  id="restoreCurrentData"
+                  class="restore-data"
+                ></pre>
+              </section>
+
+              <section class="restore-column">
+                <h3>Selected backup</h3>
+
+                <pre
+                  id="restoreBackupData"
+                  class="restore-data"
+                ></pre>
+              </section>
+            </div>
+
+            <section class="restore-changes">
+              <div class="eyebrow">
+                Difference summary
+              </div>
+
+              <div
+                id="restoreChangeList"
+                class="restore-change-list"
+              ></div>
+            </section>
+
+            <div class="restore-action-bar">
+              <button
+                id="restoreBackupButton"
+                class="button restore-save-button"
+                type="button"
+                disabled
+              >
+                Restore this backup
+              </button>
+            </div>
+
+            <div
+              id="restoreSaveMessage"
+              class="restore-save-message"
+            ></div>
+          </section>
+        </section>
+      </section>
+    </section>
+
+    <section
+      id="imageLibraryWorkspace"
+      class="workspace"
+    >
+      <section class="image-library">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">
+              Dashboard V3
+            </div>
+
+            <h2 class="manager-title">
+              Image Library
+            </h2>
+
+            <p class="manager-description">
+              Browse every image referenced by regular schedules and Holiday Overrides.
+              This workspace is read-only.
+            </p>
+          </div>
+
+          <div class="manager-status">
+            Read-only
+          </div>
+        </div>
+
+        <div class="image-library-toolbar">
+          <label class="image-library-field image-library-search">
+            <span class="manager-label">
+              Search filename
+            </span>
+
+            <input
+              id="imageLibrarySearch"
+              class="manager-input"
+              type="search"
+              placeholder="Search images…"
+            >
+          </label>
+
+          <label class="image-library-field">
+            <span class="manager-label">
+              Source
+            </span>
+
+            <select
+              id="imageLibrarySourceFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All sources
+              </option>
+
+              <option value="regular">
+                Regular schedules
+              </option>
+
+              <option value="holiday">
+                Holiday Overrides
+              </option>
+            </select>
+          </label>
+
+          <label class="image-library-field">
+            <span class="manager-label">
+              Screen
+            </span>
+
+            <select
+              id="imageLibraryScreenFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All screens
+              </option>
+            </select>
+          </label>
+
+          <button
+            id="reloadImageLibraryButton"
+            class="button"
+            type="button"
+          >
+            ↻ Rebuild index
+          </button>
+
+          <button
+            id="scanImageHealthButton"
+            class="button button-primary"
+            type="button"
+          >
+            Scan GitHub images
+          </button>
+        </div>
+
+        <section class="image-health-panel">
+          <div class="image-health-header">
+            <div>
+              <div class="eyebrow">
+                Repository image health
+              </div>
+
+              <div
+                id="imageHealthStatus"
+                class="image-health-status"
+              >
+                Not scanned yet.
+              </div>
+            </div>
+
+            <button
+              id="clearImageHealthButton"
+              class="button"
+              type="button"
+              disabled
+            >
+              Clear scan
+            </button>
+          </div>
+
+          <div class="image-health-grid">
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Repository images
+              </div>
+
+              <div
+                id="repositoryImageCount"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Missing references
+              </div>
+
+              <div
+                id="missingImageCount"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Unused files
+              </div>
+
+              <div
+                id="unusedImageCount"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+          </div>
+
+          <div
+            id="imageHealthList"
+            class="image-health-list"
+          ></div>
+        </section>
+
+        <section class="image-library-summary">
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Unique images
+            </div>
+
+            <div
+              id="imageLibraryUniqueCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Total usages
+            </div>
+
+            <div
+              id="imageLibraryUsageCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Regular usages
+            </div>
+
+            <div
+              id="imageLibraryRegularCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Holiday usages
+            </div>
+
+            <div
+              id="imageLibraryHolidayCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+        </section>
+
+        <div
+          id="imageLibraryGrid"
+          class="image-library-grid"
+        >
+          <div class="image-library-empty">
+            Open this workspace to build the image index.
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section
+      id="auditLogWorkspace"
+      class="workspace"
+    >
+      <section class="audit-manager">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">
+              Dashboard V3
+            </div>
+
+            <h2 class="manager-title">
+              Change Audit Log
+            </h2>
+
+            <p class="manager-description">
+              Review every dashboard save and restore attempt. The PIN is never stored.
+            </p>
+          </div>
+
+          <div class="manager-status">
+            Read-only
+          </div>
+        </div>
+
+        <div class="audit-toolbar">
+          <label class="audit-filter-field">
+            <span class="manager-label">
+              Action
+            </span>
+
+            <select
+              id="auditActionFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All actions
+              </option>
+
+              <option value="saveSchedule">
+                Regular schedule save
+              </option>
+
+              <option value="saveHolidayOverrides">
+                Holiday Override save
+              </option>
+
+              <option value="saveHolidayScheduleDays">
+                Holiday Schedule save
+              </option>
+
+              <option value="savePromoRules">
+                Promo Rules save
+              </option>
+
+              <option value="setAuditRetention">
+                Audit retention update
+              </option>
+
+              <option value="clearOldAuditLogs">
+                Audit cleanup
+              </option>
+
+              <option value="restoreBackup">
+                Backup restore
+              </option>
+            </select>
+          </label>
+
+          <label class="audit-filter-field">
+            <span class="manager-label">
+              Status
+            </span>
+
+            <select
+              id="auditStatusFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All statuses
+              </option>
+
+              <option value="success">
+                Success
+              </option>
+
+              <option value="error">
+                Error
+              </option>
+            </select>
+          </label>
+
+          <label class="audit-filter-field">
+            <span class="manager-label">
+              Destination
+            </span>
+
+            <select
+              id="auditDestinationFilter"
+              class="manager-select"
+            >
+              <option value="all">
+                All destinations
+              </option>
+            </select>
+          </label>
+
+          <button
+            id="reloadAuditButton"
+            class="button"
+            type="button"
+          >
+            ↻ Reload audit log
+          </button>
+        </div>
+
+        <section class="audit-retention-panel" aria-labelledby="auditRetentionHeading">
+          <div class="audit-retention-copy">
+            <div class="eyebrow">Log housekeeping</div>
+            <h3 id="auditRetentionHeading">Audit Log Retention</h3>
+            <p class="manager-description">Keep recent audit history automatically. The default retention period is 90 days.</p>
+          </div>
+
+          <div class="audit-retention-controls">
+            <label class="audit-filter-field">
+              <span class="manager-label">Keep audit logs for</span>
+              <select id="auditRetentionSelect" class="manager-select">
+                <option value="30">30 days</option>
+                <option value="60">60 days</option>
+                <option value="90" selected>90 days (default)</option>
+                <option value="forever">Forever</option>
+              </select>
+            </label>
+
+            <button id="saveAuditRetentionButton" class="button" type="button">Save retention</button>
+            <button id="clearOldAuditLogsButton" class="button button-danger" type="button">Clear old logs now</button>
+          </div>
+
+          <div id="auditRetentionMessage" class="promo-rules-message"></div>
+        </section>
+
+        <section class="audit-summary-grid">
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Total actions
+            </div>
+
+            <div
+              id="auditTotalCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Successful
+            </div>
+
+            <div
+              id="auditSuccessCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Failed
+            </div>
+
+            <div
+              id="auditErrorCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Latest action
+            </div>
+
+            <div
+              id="auditLatestTime"
+              class="manager-stat-value manager-filename"
+            >
+              —
+            </div>
+          </article>
+        </section>
+
+        <div class="schedule-table-wrapper">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Status</th>
+                <th>Destination</th>
+                <th>Rows</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+
+            <tbody id="auditTableBody">
+              <tr>
+                <td
+                  colspan="7"
+                  class="manager-empty"
+                >
+                  Open this workspace to load the audit log.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section
+      id="holidayCalendarWorkspace"
+      class="workspace"
+    >
+      <section class="holiday-calendar">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">
+              Dashboard V3
+            </div>
+
+            <h2 class="manager-title">
+              Holiday Calendar
+            </h2>
+
+            <p class="manager-description">
+              Review Holiday Schedule Days by date. Open, closed, disabled, and upcoming special days all appear here.
+            </p>
+          </div>
+
+          <div class="manager-status">
+            Read-only
+          </div>
+        </div>
+
+        <div class="calendar-toolbar">
+          <div class="calendar-toolbar-group">
+            <button
+              id="previousCalendarMonthButton"
+              class="button"
+              type="button"
+            >
+              ← Previous
+            </button>
+
+            <button
+              id="todayCalendarButton"
+              class="button"
+              type="button"
+            >
+              Today
+            </button>
+
+            <button
+              id="nextCalendarMonthButton"
+              class="button"
+              type="button"
+            >
+              Next →
+            </button>
+          </div>
+
+          <div
+            id="calendarMonthLabel"
+            class="calendar-month-label"
+          >
+            —
+          </div>
+
+          <div class="calendar-toolbar-group">
+            <button
+              id="reloadCalendarButton"
+              class="button"
+              type="button"
+            >
+              ↻ Reload special days
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="holidayCalendarGrid"
+          class="calendar-grid"
+        ></div>
+
+        <section
+          id="calendarDetails"
+          class="calendar-details hidden"
+        >
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                Selected date
+              </div>
+
+              <div
+                id="calendarDetailsTitle"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </div>
+
+            <button
+              id="closeCalendarDetailsButton"
+              class="button"
+              type="button"
+            >
+              Close details
+            </button>
+          </div>
+
+          <div
+            id="calendarDetailsList"
+            class="calendar-details-list"
+          ></div>
+
+          <div class="calendar-details-actions">
+            <button
+              id="createHolidayForDateButton"
+              class="button button-primary"
+              type="button"
+            >
+              ＋ Add special day for this date
+            </button>
+
+            <button
+              id="editHolidayForDateButton"
+              class="button calendar-edit-button"
+              type="button"
+            >
+              Edit special day for this date
+            </button>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section
+      id="compatibilityAuditWorkspace"
+      class="workspace"
+    >
+      <section class="compatibility-audit">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">
+              Dashboard V3.1
+            </div>
+
+            <h2 class="manager-title">
+              Compatibility Audit
+            </h2>
+
+            <p class="manager-description">
+              Review End Time readiness, older backups, drafts, repository checks,
+              and schedule safety across the complete signage system.
+            </p>
+          </div>
+
+          <div class="manager-status">
+            Read-only
+          </div>
+        </div>
+
+        <div class="compatibility-toolbar">
+          <div
+            id="compatibilityAuditStatus"
+            class="manager-description"
+          >
+            Open this workspace to run the audit.
+          </div>
+
+          <button
+            id="runCompatibilityAuditButton"
+            class="button button-primary"
+            type="button"
+          >
+            Run compatibility audit
+          </button>
+        </div>
+
+        <section class="compatibility-summary">
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Checks passed
+            </div>
+
+            <div
+              id="compatibilityPassCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Warnings
+            </div>
+
+            <div
+              id="compatibilityWarningCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Errors
+            </div>
+
+            <div
+              id="compatibilityErrorCount"
+              class="manager-stat-value"
+            >
+              0
+            </div>
+          </article>
+
+          <article class="manager-stat">
+            <div class="manager-stat-label">
+              Overall state
+            </div>
+
+            <div
+              id="compatibilityOverallState"
+              class="manager-stat-value"
+            >
+              —
+            </div>
+          </article>
+        </section>
+
+        <div
+          id="compatibilityAuditList"
+          class="compatibility-list"
+        >
+          <div class="compatibility-item compatibility-info">
+            Run the audit to inspect the current dashboard state.
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section
+      id="dailyScheduleCalendarWorkspace"
+      class="workspace"
+    >
+      <section class="daily-schedule-calendar">
+        <div class="manager-header">
+          <div>
+            <div class="eyebrow">
+              Dashboard V3.1
+            </div>
+
+            <h2 class="manager-title">
+              Daily Schedule Calendar
+            </h2>
+
+            <p class="manager-description">
+              Compare every screen across a full day. This view is read-only.
+            </p>
+          </div>
+
+          <div class="manager-status">
+            Read-only
+          </div>
+        </div>
+
+        <div class="daily-calendar-toolbar">
+          <div class="daily-calendar-toolbar-group">
+            <button
+              id="dailyCalendarNowButton"
+              class="button"
+              type="button"
+            >
+              Jump to current time
+            </button>
+
+            <button
+              id="dailyCalendarReloadButton"
+              class="button"
+              type="button"
+            >
+              ↻ Reload schedules
+            </button>
+          </div>
+
+          <div class="daily-calendar-toolbar-group">
+            <label class="manager-label">
+              Start hour
+            </label>
+
+            <select
+              id="dailyCalendarStartHour"
+              class="manager-select"
+            >
+              <option value="0">00:00</option>
+              <option value="6">06:00</option>
+              <option value="8">08:00</option>
+              <option value="9" selected>09:00</option>
+              <option value="10">10:00</option>
+              <option value="12">12:00</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="daily-calendar-edit-note">
+          Click a block to edit its row. Double-click an empty time slot to create a new draft row.
+          Drag the bottom handle of a temporary block to adjust its End Time locally.
+        </div>
+
+        <div class="daily-calendar-legend">
+          <span class="persistent">
+            Persistent
+          </span>
+
+          <span class="temporary">
+            Temporary
+          </span>
+
+          <span class="fallback">
+            Fallback period
+          </span>
+
+          <span class="overlap">
+            Overlap
+          </span>
+        </div>
+
+        <div
+          id="dailyCalendarWrap"
+          class="daily-calendar-wrap"
+        >
+          <div
+            id="dailyCalendarGrid"
+            class="daily-calendar-grid"
+          ></div>
+        </div>
+
+        <section
+          id="dailyCalendarDetails"
+          class="daily-calendar-details hidden"
+        >
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                Selected schedule block
+              </div>
+
+              <div
+                id="dailyCalendarDetailsTitle"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </div>
+
+            <button
+              id="closeDailyCalendarDetailsButton"
+              class="button"
+              type="button"
+            >
+              Close details
+            </button>
+          </div>
+
+          <section class="daily-calendar-details-grid">
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Screen
+              </div>
+
+              <div
+                id="dailyCalendarDetailsScreen"
+                class="manager-stat-value manager-filename"
+              >
+                —
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Start
+              </div>
+
+              <div
+                id="dailyCalendarDetailsStart"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                End
+              </div>
+
+              <div
+                id="dailyCalendarDetailsEnd"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+
+            <article class="manager-stat">
+              <div class="manager-stat-label">
+                Type
+              </div>
+
+              <div
+                id="dailyCalendarDetailsType"
+                class="manager-stat-value"
+              >
+                —
+              </div>
+            </article>
+          </section>
+
+          <div
+            id="dailyCalendarDetailsDescription"
+            class="manager-description"
+            style="margin-top:14px;"
+          ></div>
+        </section>
+      </section>
+    </section>
+
+
+    <section
+      id="systemHealthWorkspace"
+      class="workspace"
+    >
+      <section class="system-health-workspace">
+        <div class="health-page-header">
+          <div>
+            <div class="eyebrow">Priority 1</div>
+            <h2 class="manager-title">System Health</h2>
+            <p class="manager-description">Live Apps Script telemetry from the temporary script cache.</p>
+          </div>
+          <div id="healthOverallState" class="health-state health-state-warning">Not loaded</div>
+        </div>
+
+        <div class="health-toolbar">
+          <div id="healthLastUpdated" class="manager-description">Open this workspace to load telemetry.</div>
+          <button id="refreshSystemHealthButton" class="button button-primary" type="button">Refresh health</button>
+        </div>
+
+        <section class="health-summary">
+          <article class="manager-stat"><div class="manager-stat-label">Requests today</div><div id="healthRequestCount" class="manager-stat-value">0</div></article>
+          <article class="manager-stat"><div class="manager-stat-label">Success rate</div><div id="healthSuccessRate" class="manager-stat-value">—</div></article>
+          <article class="manager-stat"><div class="manager-stat-label">Cache hit rate</div><div id="healthCacheHitRate" class="manager-stat-value">—</div></article>
+          <article class="manager-stat"><div class="manager-stat-label">Average response</div><div id="healthAverageResponse" class="manager-stat-value">—</div></article>
+        </section>
+
+        <section class="health-grid">
+          <article class="health-panel">
+            <h3 class="health-panel-title">Performance</h3>
+            <div class="health-list">
+              <div class="health-row"><div class="health-row-label">Successful requests</div><div id="healthSuccessCount" class="health-row-value">0</div></div>
+              <div class="health-row"><div class="health-row-label">Failed requests</div><div id="healthFailureCount" class="health-row-value">0</div></div>
+              <div class="health-row"><div class="health-row-label">Slowest response</div><div id="healthMaxResponse" class="health-row-value">—</div></div>
+              <div class="health-row"><div class="health-row-label">Last request</div><div id="healthLastRequest" class="health-row-value">—</div></div>
+            </div>
+          </article>
+          <article class="health-panel">
+            <h3 class="health-panel-title">Cache</h3>
+            <div class="health-list">
+              <div class="health-row"><div class="health-row-label">Cache hits</div><div id="healthCacheHits" class="health-row-value">0</div></div>
+              <div class="health-row"><div class="health-row-label">Cache misses</div><div id="healthCacheMisses" class="health-row-value">0</div></div>
+            </div>
+          </article>
+          <article class="health-panel"><h3 class="health-panel-title">Requests by action</h3><div id="healthActionsList" class="health-list"></div></article>
+          <article class="health-panel"><h3 class="health-panel-title">Requests by screen</h3><div id="healthScreensList" class="health-list"></div></article>
+        </section>
+
+        <section class="auto-health-checks">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                Automatic diagnostics
+              </div>
+
+              <h3 style="margin:5px 0 0;">
+                Service checks
+              </h3>
+
+              <p class="manager-description">
+                Runs automatically when System Health opens and every five minutes while this workspace remains active.
+              </p>
+            </div>
+
+            <button
+              id="runAutomaticHealthChecksButton"
+              class="button"
+              type="button"
+            >
+              Run checks now
+            </button>
+          </div>
+
+          <div
+            id="automaticHealthChecksStatus"
+            class="manager-description"
+            style="margin-top:10px;"
+          >
+            Checks have not run yet.
+          </div>
+
+          <div
+            id="automaticHealthChecksList"
+            class="auto-health-list"
+          ></div>
+        </section>
+
+        <section class="rollout-assistant">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                Priority 8
+              </div>
+
+              <h3 style="margin:5px 0 0;">
+                Controlled Rollout Assistant
+              </h3>
+
+              <p class="manager-description">
+                Deploy the approved player one screen at a time and verify each check-in before continuing.
+              </p>
+            </div>
+
+            <div style="display:grid;gap:8px;width:min(100%,220px);">
+              <button
+                id="refreshRolloutAssistantButton"
+                class="button"
+                type="button"
+              >
+                Refresh rollout
+              </button>
+
+              <button
+                id="resetRolloutProgressButton"
+                class="button"
+                type="button"
+              >
+                Reset rollout progress
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="rolloutAssistantMessage"
+            class="rollout-message"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          ></div>
+
+          <div
+            id="rolloutAssistantSummary"
+            class="manager-description"
+            style="margin-top:10px;"
+          >
+            Waiting for player and schedule information.
+          </div>
+
+
+          <section
+            class="rollout-bulk-panel"
+            aria-labelledby="rolloutBulkHeading"
+          >
+            <div class="rollout-bulk-header">
+              <div>
+                <div class="eyebrow">
+                  Bulk actions
+                </div>
+
+                <h4 id="rolloutBulkHeading">
+                  Update multiple screens
+                </h4>
+
+                <p class="manager-description">
+                  Select screens in the rollout cards, then apply one deployment stage to all selected screens.
+                </p>
+              </div>
+
+              <div class="rollout-bulk-selection">
+                <strong id="rolloutBulkSelectedCount">0 selected</strong>
+
+                <button
+                  id="rolloutBulkSelectAllButton"
+                  class="button"
+                  type="button"
+                >
+                  Select all
+                </button>
+
+                <button
+                  id="rolloutBulkClearSelectionButton"
+                  class="button"
+                  type="button"
+                  disabled
+                >
+                  Clear selection
+                </button>
+              </div>
+            </div>
+
+            <div class="rollout-bulk-controls">
+              <label class="rollout-bulk-field">
+                <span>Deployment stage</span>
+
+                <select id="rolloutBulkStageSelect">
+                  <option value="not-started">Not started</option>
+                  <option value="testing">Testing</option>
+                  <option value="deployed">Deployed</option>
+                </select>
+              </label>
+
+              <button
+                id="rolloutBulkApplyButton"
+                class="button button-primary"
+                type="button"
+                disabled
+              >
+                Apply to selected screens
+              </button>
+            </div>
+
+            <p
+              id="rolloutBulkHelp"
+              class="rollout-bulk-help"
+            >
+              Marking screens Deployed still requires each selected screen to pass its live readiness checks.
+            </p>
+          </section>
+
+          <div
+            id="rolloutRecommendationSummary"
+            class="rollout-recommendation-summary"
+          >
+            Evaluating deployment recommendations…
+          </div>
+
+          <div
+            id="rolloutAssistantList"
+            class="rollout-list"
+          ></div>
+
+          <section
+            class="rollout-activity-panel"
+            aria-labelledby="rolloutActivityHeading"
+          >
+            <div class="rollout-activity-header">
+              <div>
+                <div class="eyebrow">
+                  Deployment history
+                </div>
+
+                <h4 id="rolloutActivityHeading">
+                  Recent rollout activity
+                </h4>
+
+                <p class="manager-description">
+                  Records manual deployment-stage changes made in this browser.
+                </p>
+              </div>
+
+              <button
+                id="clearRolloutActivityButton"
+                class="button"
+                type="button"
+              >
+                Clear history
+              </button>
+            </div>
+
+            <p
+              id="rolloutActivityEmpty"
+              class="rollout-activity-empty"
+            >
+              No deployment-stage changes have been recorded yet.
+            </p>
+
+            <ol
+              id="rolloutActivityList"
+              class="rollout-activity-list"
+            ></ol>
+          </section>
+        </section>
+
+        <section class="player-version-panel">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                Priority 7B
+              </div>
+
+              <h3 style="margin:5px 0 0;">
+                Player Version Compliance
+              </h3>
+
+              <p class="manager-description">
+                Confirms that each screen is running the approved player build before rollout.
+              </p>
+            </div>
+
+            <button
+              id="refreshPlayerVersionsButton"
+              class="button"
+              type="button"
+            >
+              Refresh versions
+            </button>
+          </div>
+
+          <div
+            id="playerVersionSummary"
+            class="manager-description"
+            style="margin-top:10px;"
+          >
+            Expected version:
+            <strong id="expectedPlayerVersionLabel"></strong>
+          </div>
+
+          <div
+            id="playerVersionList"
+            class="player-version-list"
+          ></div>
+        </section>
+
+        <section class="go-live-readiness">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">Milestone 4 · Build 105</div>
+              <h3 style="margin:5px 0 0;">Go-Live Readiness</h3>
+              <p class="manager-description">
+                Refresh live monitoring data and run a business-aware deployment preflight.
+              </p>
+            </div>
+
+            <button
+              id="refreshGoLiveReadinessButton"
+              class="button button-primary"
+              type="button"
+            >
+              Run preflight
+            </button>
+          </div>
+
+          <div
+            id="goLivePreflightProgress"
+            class="go-live-preflight-progress"
+            aria-live="polite"
+          >
+            <div class="go-live-preflight-progress-track">
+              <div
+                id="goLivePreflightProgressBar"
+                class="go-live-preflight-progress-bar"
+                style="width:0%"
+              ></div>
+            </div>
+
+            <div class="go-live-preflight-progress-meta">
+              <span id="goLivePreflightProgressText">
+                Ready to run.
+              </span>
+
+              <span id="goLivePreflightLastRun">
+                Not run yet
+              </span>
+            </div>
+          </div>
+
+          <div class="go-live-readiness-summary">
+            <div>
+              <div
+                id="goLiveReadinessHeadline"
+                class="health-panel-title"
+                style="margin:0;"
+              >
+                Waiting for checks
+              </div>
+
+              <div
+                id="goLiveReadinessDescription"
+                class="manager-description"
+                style="margin-top:4px;"
+              >
+                Open System Health or run the preflight manually.
+              </div>
+            </div>
+
+            <div
+              id="goLiveReadinessState"
+              class="go-live-readiness-state go-live-warning"
+            >
+              Waiting
+            </div>
+          </div>
+
+          <div
+            id="goLiveReadinessList"
+            class="go-live-readiness-list"
+          ></div>
+
+          <div
+            id="goLivePreflightFooter"
+            class="go-live-preflight-footer"
+          >
+            Build 105 preflight is informational: it does not deploy players or change schedules.
+          </div>
+        </section>
+
+        <section class="health-score-panel">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">
+                Priority 6
+              </div>
+
+              <h3 style="margin:5px 0 0;">
+                Health score
+              </h3>
+
+              <p class="manager-description">
+                Transparent scoring based on reliability, response time, and cache performance.
+              </p>
+            </div>
+          </div>
+
+          <div class="health-score-layout">
+            <div
+              id="healthScoreNumber"
+              class="health-score-number"
+            >
+              Waiting
+              <span>/100</span>
+            </div>
+
+            <div
+              id="healthScoreReasons"
+              class="health-reasons"
+            >
+              <div class="health-reason">
+                <div class="health-reason-icon">⏳</div>
+                <div class="health-reason-text">
+                  Waiting for telemetry.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="player-heartbeat-panel">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">Priority 5</div>
+              <h3 style="margin:5px 0 0;">Player Heartbeat</h3>
+              <p class="manager-description">
+                Uses each player's normal schedule request—no extra polling.
+              </p>
+            </div>
+
+            <button
+              id="refreshPlayerHeartbeatsButton"
+              class="button"
+              type="button"
+            >
+              Refresh players
+            </button>
+          </div>
+
+          <div
+            id="playerHeartbeatSummary"
+            class="manager-description"
+            style="margin-top:10px;"
+          >
+            Player status has not loaded yet.
+          </div>
+
+          <div
+            id="playerHeartbeatMeta"
+            class="player-heartbeat-meta"
+          >
+            Quiet hours: 22:00–10:00
+          </div>
+
+          <div
+            id="playerHeartbeatGrid"
+            class="player-heartbeat-grid"
+          ></div>
+        </section>
+
+        <section class="health-admin-actions">
+          <div class="manager-header">
+            <div>
+              <div class="eyebrow">System Health v2</div>
+              <h3 style="margin:5px 0 0;">Maintenance controls</h3>
+              <p class="manager-description">
+                Protected by the same PIN used for schedule saves.
+              </p>
+            </div>
+          </div>
+
+          <div class="health-admin-buttons">
+            <button id="testHealthConnectionButton" class="button button-primary" type="button">Test connection</button>
+            <button id="clearHealthLastErrorButton" class="button" type="button">Clear last error</button>
+            <button id="resetHealthTelemetryButton" class="button" type="button">Reset statistics</button>
+            <button id="clearHealthCacheButton" class="button" type="button">Clear schedule cache</button>
+            <button id="exportHealthTelemetryButton" class="button" type="button">Export telemetry JSON</button>
+          </div>
+
+          <div id="healthAdminMessage" class="health-admin-message"></div>
+        </section>
+
+        <div id="healthErrorBox" class="health-error-box"></div>
+      </section>
+    </section>
+  </main>
+
+  <iframe
+    id="healthAdminFrame"
+    name="healthAdminFrame"
+    title="System Health response"
+    style="display:none"
+  ></iframe>
+
+  <form
+    id="healthAdminForm"
+    method="post"
+    target="healthAdminFrame"
+    style="display:none"
+  >
+    <input name="action" value="healthAdmin">
+    <input id="healthAdminPinField" name="pin">
+    <input id="healthAdminOperationField" name="operation">
+    <input id="healthAdminRequestIdField" name="requestId">
+  </form>
+
+  <iframe
+    id="restoreBackupFrame"
+    name="restoreBackupFrame"
+    title="Backup restore response"
+    style="display:none"
+  ></iframe>
+
+  <form
+    id="restoreBackupForm"
+    method="post"
+    target="restoreBackupFrame"
+    style="display:none"
+  >
+    <input
+      name="action"
+      value="restoreBackup"
+    >
+
+    <input
+      id="restorePinField"
+      name="pin"
+    >
+
+    <input
+      id="restoreTypeField"
+      name="backupType"
+    >
+
+    <input
+      id="restoreScreenField"
+      name="screen"
+    >
+
+    <input
+      id="restoreDataField"
+      name="backupData"
+    >
+
+    <input
+      id="restoreRequestIdField"
+      name="requestId"
+    >
+  </form>
+
+  <iframe
+    id="scheduleSaveFrame"
+    name="scheduleSaveFrame"
+    title="Schedule save response"
+    style="display:none"
+  ></iframe>
+
+  <form
+    id="scheduleSaveForm"
+    method="post"
+    target="scheduleSaveFrame"
+    style="display:none"
+  >
+    <input
+      id="saveActionField"
+      name="action"
+      value="saveSchedule"
+    >
+
+    <input
+      id="saveScreenField"
+      name="screen"
+    >
+
+    <input
+      id="savePinField"
+      name="pin"
+    >
+
+    <input
+      id="saveScheduleField"
+      name="schedule"
+    >
+
+    <input
+      id="saveRequestIdField"
+      name="requestId"
+    >
+  </form>
+
+  <iframe
+    id="holidaySaveFrame"
+    name="holidaySaveFrame"
+    title="Holiday override save response"
+    style="display:none"
+  ></iframe>
+
+  <form
+    id="holidaySaveForm"
+    method="post"
+    target="holidaySaveFrame"
+    style="display:none"
+  >
+    <input
+      name="action"
+      value="saveHolidayOverrides"
+    >
+
+    <input
+      id="holidaySavePinField"
+      name="pin"
+    >
+
+    <input
+      id="holidaySaveDataField"
+      name="overrides"
+    >
+
+    <input
+      id="holidaySaveRequestIdField"
+      name="requestId"
+    >
+  </form>
+
+
+  <iframe id="holidayScheduleSaveFrame" name="holidayScheduleSaveFrame" title="Holiday Schedule save response" style="display:none"></iframe>
+  <form id="holidayScheduleSaveForm" method="post" target="holidayScheduleSaveFrame" style="display:none">
+    <input name="action" value="saveHolidayScheduleDays">
+    <input id="holidayScheduleSavePinField" name="pin">
+    <input id="holidayScheduleSaveDataField" name="days">
+    <input id="holidayScheduleSaveRequestIdField" name="requestId">
+  </form>
+
+  <iframe id="auditRetentionFrame" name="auditRetentionFrame" title="Audit retention response" style="display:none"></iframe>
+  <form id="auditRetentionForm" method="post" target="auditRetentionFrame" style="display:none">
+    <input id="auditRetentionActionField" name="action">
+    <input id="auditRetentionPinField" name="pin">
+    <input id="auditRetentionDaysField" name="retention">
+    <input id="auditRetentionRequestIdField" name="requestId">
+  </form>
+
+  <iframe
+    id="promoSaveFrame"
+    name="promoSaveFrame"
+    title="Promo rule save response"
+    style="display:none"
+  ></iframe>
+
+  <form
+    id="promoSaveForm"
+    method="post"
+    target="promoSaveFrame"
+    style="display:none"
+  >
+    <input name="action" value="savePromoRules">
+    <input id="promoSavePinField" name="pin">
+    <input id="promoSaveDataField" name="rules">
+    <input id="promoSaveRequestIdField" name="requestId">
+  </form>
+
+  <section
+    id="imagePickerDialog"
+    class="image-picker-dialog"
+    aria-hidden="true"
+  >
+    <div class="image-picker-panel">
+      <div class="image-picker-header">
+        <div>
+          <div class="eyebrow">
+            GitHub repository
+          </div>
+
+          <h3 style="margin:5px 0 0;">
+            Select an image
+          </h3>
+
+          <p class="manager-description">
+            The exact GitHub filename and capitalization will be inserted.
+          </p>
+        </div>
+
+        <button
+          id="closeImagePickerButton"
+          class="button"
+          type="button"
+        >
+          Close
+        </button>
+      </div>
+
+      <div class="image-picker-search-wrap">
+        <input
+          id="imagePickerSearch"
+          class="manager-input"
+          type="search"
+          placeholder="Search repository images…"
+        >
+      </div>
+
+      <div
+        id="imagePickerGrid"
+        class="image-picker-grid"
+      ></div>
+    </div>
+  </section>
+
+  <div
+    id="dailyCalendarHoverPreview"
+    class="daily-calendar-hover-preview"
+  >
+    <img
+      id="dailyCalendarHoverPreviewImage"
+      alt=""
+    >
+
+    <div
+      id="dailyCalendarHoverPreviewName"
+      class="daily-calendar-hover-preview-name"
+    ></div>
+  </div>
+
+  <!-- VERSION 1.1 DEVELOPMENT — NOTIFICATION CENTER — BUILD 77 -->
+  <div id="notificationCenterOverlay" class="notification-center-overlay" hidden>
+    <section class="notification-center-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="notificationCenterTitle">
+      <div class="notification-center-header">
+        <div>
+          <div class="eyebrow">Proactive monitoring</div>
+          <h2 id="notificationCenterTitle" class="notification-center-title">Notifications</h2>
+        </div>
+        <button id="closeNotificationCenterButton" class="notification-center-close"
+          type="button" aria-label="Close notifications">×</button>
+      </div>
+      <div class="notification-center-tabs" role="tablist">
+        <button id="notificationActiveTab" class="notification-center-tab active"
+          type="button" role="tab" aria-selected="true">Active</button>
+        <button id="notificationHistoryTab" class="notification-center-tab"
+          type="button" role="tab" aria-selected="false">History</button>
+      </div>
+
+      <div class="notification-center-summary">
+        <div>
+          <div id="notificationCenterSummary">
+            Checking system status…
+          </div>
+
+          <div
+            id="notificationCenterLastReviewed"
+            class="notification-center-last-reviewed"
+          >
+            Not reviewed yet
+          </div>
+        </div>
+
+        <div class="notification-center-actions">
+          <button
+            id="notificationPreferencesButton"
+            class="button"
+            type="button"
+          >
+            Preferences
+          </button>
+
+          <button
+            id="markNotificationsReadButton"
+            class="button"
+            type="button"
+          >
+            Mark all as read
+          </button>
+
+          <button
+            id="refreshNotificationCenterButton"
+            class="button"
+            type="button"
+          >
+            Refresh
+          </button>
+        </div>
+      </div>
+      <section
+        id="notificationPreferencesPanel"
+        class="notification-preferences-panel"
+        hidden
+        aria-labelledby="notificationPreferencesTitle"
+      >
+        <div class="notification-preferences-header">
+          <div>
+            <div class="eyebrow">
+              Local settings
+            </div>
+
+            <h3
+              id="notificationPreferencesTitle"
+              class="notification-preferences-title"
+            >
+              Notification Preferences
+            </h3>
+          </div>
+
+          <button
+            id="closeNotificationPreferencesButton"
+            class="notification-preferences-close"
+            type="button"
+            aria-label="Close notification preferences"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="notification-preferences-grid">
+          <label class="notification-preference-row">
+            <span>
+              <strong>Health Score</strong>
+              <small>Alert when the score falls below your threshold.</small>
+            </span>
+
+            <input
+              id="notificationPreferenceHealth"
+              type="checkbox"
+              checked
+            >
+          </label>
+
+          <label class="notification-preference-row">
+            <span>
+              <strong>Players</strong>
+              <small>Offline-player alerts outside quiet hours.</small>
+            </span>
+
+            <input
+              id="notificationPreferencePlayers"
+              type="checkbox"
+              checked
+            >
+          </label>
+
+          <label class="notification-preference-row">
+            <span>
+              <strong>Schedules</strong>
+              <small>Unavailable or cached schedule warnings.</small>
+            </span>
+
+            <input
+              id="notificationPreferenceSchedules"
+              type="checkbox"
+              checked
+            >
+          </label>
+
+          <label class="notification-preference-row">
+            <span>
+              <strong>Images</strong>
+              <small>Missing active-image alerts.</small>
+            </span>
+
+            <input
+              id="notificationPreferenceImages"
+              type="checkbox"
+              checked
+            >
+          </label>
+
+          <label class="notification-preference-row">
+            <span>
+              <strong>Recovery</strong>
+              <small>Offline recovery snapshot warnings.</small>
+            </span>
+
+            <input
+              id="notificationPreferenceRecovery"
+              type="checkbox"
+              checked
+            >
+          </label>
+
+          <label class="notification-preference-row">
+            <span>
+              <strong>Apps Script</strong>
+              <small>Recorded backend-error alerts.</small>
+            </span>
+
+            <input
+              id="notificationPreferenceAppsScript"
+              type="checkbox"
+              checked
+            >
+          </label>
+        </div>
+
+        <label class="notification-threshold-field">
+          <span>
+            Health alert threshold
+          </span>
+
+          <select id="notificationHealthThreshold">
+            <option value="95">Below 95</option>
+            <option value="90" selected>Below 90</option>
+            <option value="85">Below 85</option>
+            <option value="80">Below 80</option>
+            <option value="75">Below 75</option>
+          </select>
+        </label>
+
+        <div class="notification-preferences-footer">
+          <button
+            id="resetNotificationPreferencesButton"
+            class="button"
+            type="button"
+          >
+            Reset defaults
+          </button>
+
+          <button
+            id="saveNotificationPreferencesButton"
+            class="button button-primary"
+            type="button"
+          >
+            Save preferences
+          </button>
+        </div>
+      </section>
+
+      <div id="notificationCenterList" class="notification-center-list">
+        <div class="notification-center-empty">Waiting for dashboard data.</div>
+      </div>
+
+      <section id="notificationHistoryPanel" class="notification-history-panel" hidden>
+        <div class="notification-history-insights">
+          <div class="notification-history-insight">
+            <span>Last 24 hours</span>
+            <strong id="notificationHistory24HourCount">0</strong>
+          </div>
+          <div class="notification-history-insight">
+            <span>Appeared</span>
+            <strong id="notificationHistoryAppearedCount">0</strong>
+          </div>
+          <div class="notification-history-insight">
+            <span>Resolved</span>
+            <strong id="notificationHistoryResolvedCount">0</strong>
+          </div>
+          <div class="notification-history-insight">
+            <span>Snoozed</span>
+            <strong id="notificationHistorySnoozedCount">0</strong>
+          </div>
+        </div>
+
+        <div class="notification-history-toolbar">
+          <div id="notificationHistorySummary">No history recorded yet.</div>
+          <div class="notification-history-toolbar-actions">
+            <button id="exportNotificationHistoryButton" class="button"
+              type="button">Export history</button>
+            <button id="clearNotificationHistoryButton" class="button"
+              type="button">Clear history</button>
+          </div>
+        </div>
+
+        <div class="notification-history-controls">
+          <label class="notification-history-search">
+            <span aria-hidden="true">🔎</span>
+            <input id="notificationHistorySearch" type="search"
+              placeholder="Search notification history…" autocomplete="off">
+          </label>
+
+          <div id="notificationHistoryFilters" class="notification-history-filters">
+            <button type="button" data-history-filter="all" class="active">All</button>
+            <button type="button" data-history-filter="appeared">Appeared</button>
+            <button type="button" data-history-filter="reviewed">Reviewed</button>
+            <button type="button" data-history-filter="snoozed">Snoozed</button>
+            <button type="button" data-history-filter="resolved">Resolved</button>
+          </div>
+        </div>
+        <div id="notificationHistoryList" class="notification-history-list">
+          <div class="notification-center-empty">
+            Notification history will appear here.
+          </div>
+        </div>
+      </section>
+
+      <div
+        id="notificationSnoozeMenu"
+        class="notification-snooze-menu"
+        hidden
+        role="menu"
+        aria-label="Snooze notification"
+      >
+        <div class="notification-snooze-title">
+          Snooze this alert
+        </div>
+
+        <button type="button" data-snooze-minutes="15">
+          15 minutes
+        </button>
+
+        <button type="button" data-snooze-minutes="60">
+          1 hour
+        </button>
+
+        <button type="button" data-snooze-minutes="240">
+          4 hours
+        </button>
+
+        <button type="button" data-snooze-until="tomorrow">
+          Until tomorrow
+        </button>
+
+        <button
+          id="cancelNotificationSnoozeButton"
+          type="button"
+          class="notification-snooze-cancel"
+        >
+          Cancel
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- VERSION 1.1 DEVELOPMENT — HOME PERSONALIZATION — BUILD 83 -->
+  <div id="homeLayoutPreferencesOverlay" class="home-layout-overlay" hidden>
+    <section class="home-layout-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="homeLayoutPreferencesTitle">
+      <div class="home-layout-header">
+        <div>
+          <div class="eyebrow">Personalization</div>
+          <h2 id="homeLayoutPreferencesTitle" class="home-layout-title">
+            Customize Home
+          </h2>
+        </div>
+        <button id="closeHomeLayoutPreferencesButton" class="home-layout-close"
+          type="button" aria-label="Close Home preferences">×</button>
+      </div>
+
+      <p class="home-layout-description">
+        Choose which Mission Control sections are visible and how much spacing
+        the Home page uses.
+      </p>
+
+      <div class="home-layout-options">
+        <label class="home-layout-option">
+          <span><strong>Confidence Banner</strong>
+          <small>Daily readiness summary.</small></span>
+          <input id="homePreferenceConfidence" type="checkbox" checked>
+        </label>
+
+        <label class="home-layout-option">
+          <span><strong>Platform Status</strong>
+          <small>Apps Script, schedules, players, cache, and recovery.</small></span>
+          <input id="homePreferenceStatus" type="checkbox" checked>
+        </label>
+
+        <label class="home-layout-option">
+          <span><strong>Quick Actions</strong>
+          <small>Shortcuts to frequently used workspaces.</small></span>
+          <input id="homePreferenceQuickActions" type="checkbox" checked>
+        </label>
+
+        <label class="home-layout-option">
+          <span><strong>Recent Activity</strong>
+          <small>Latest system and player activity.</small></span>
+          <input id="homePreferenceRecentActivity" type="checkbox" checked>
+        </label>
+      </div>
+
+      <label class="home-layout-density">
+        <span><strong>Home spacing</strong>
+        <small>Compact mode fits more information on screen.</small></span>
+        <select id="homePreferenceDensity">
+          <option value="comfortable" selected>Comfortable</option>
+          <option value="compact">Compact</option>
+        </select>
+      </label>
+
+      <div class="home-layout-footer">
+        <button id="resetHomeLayoutPreferencesButton" class="button" type="button">
+          Restore defaults
+        </button>
+        <button id="saveHomeLayoutPreferencesButton"
+          class="button button-primary" type="button">
+          Save layout
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- VERSION 1.0 — COMMAND PALETTE -->
+  <div id="commandPaletteOverlay" class="command-palette-overlay" hidden>
+    <section
+      id="commandPaletteDialog"
+      class="command-palette-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="commandPaletteTitle"
+    >
+      <div class="command-palette-header">
+        <div>
+          <div class="eyebrow">Quick navigation</div>
+          <h2 id="commandPaletteTitle" class="command-palette-title">Go to…</h2>
+        </div>
+
+        <button
+          id="closeCommandPaletteButton"
+          class="command-palette-close"
+          type="button"
+          aria-label="Close command palette"
+        >×</button>
+      </div>
+
+      <label class="command-palette-search-wrap" for="commandPaletteSearch">
+        <span aria-hidden="true">🔎</span>
+        <input
+          id="commandPaletteSearch"
+          class="command-palette-search"
+          type="search"
+          placeholder="Search workspaces…"
+          autocomplete="off"
+        >
+      </label>
+
+      <div
+        id="commandPaletteResults"
+        class="command-palette-results"
+        role="listbox"
+        aria-label="Workspace results"
+      ></div>
+
+      <div class="command-palette-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+        <span><kbd>Enter</kbd> Open</span>
+        <span><kbd>Esc</kbd> Close</span>
+      </div>
+    </section>
+  </div>
+
+  <!--
+    =========================================================
+    VERSION 1.0 — ABOUT & RELEASE NOTES
+    BUILD 72
+    =========================================================
+  -->
+
+  <div
+    id="aboutApplicationOverlay"
+    class="application-dialog-overlay"
+    hidden
+  >
+    <section
+      class="application-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="aboutApplicationTitle"
+    >
+      <div class="application-dialog-header">
+        <div>
+          <div class="eyebrow">About</div>
+          <h2 id="aboutApplicationTitle" class="application-dialog-title">
+            Digital Signage Manager
+          </h2>
+        </div>
+
+        <button
+          id="closeAboutApplicationButton"
+          class="application-dialog-close"
+          type="button"
+          aria-label="Close About dialog"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="about-identity-card">
+        <div class="about-product-mark" aria-hidden="true">🎯</div>
+
+        <div>
+          <div class="about-product-name">
+            Digital Signage Manager
+          </div>
+
+          <div id="aboutApplicationVersion" class="about-product-version">
+            Version 1.6 Stable · Build 120
+          </div>
+
+          <div
+            id="aboutEnvironmentBadge"
+            class="about-environment-badge"
+          >
+            Detecting environment
+          </div>
+        </div>
+      </div>
+
+      <div class="about-information-grid">
+        <div class="about-information-card">
+          <div class="about-information-label">Purpose</div>
+          <div class="about-information-value">
+            Central management for schedules, signage content, monitoring,
+            recovery, and controlled player deployment.
+          </div>
+        </div>
+
+        <div class="about-information-card">
+          <div class="about-information-label">Technology</div>
+          <div class="about-information-value">
+            GitHub Pages · Google Apps Script · Google Sheets · OptiSigns
+          </div>
+        </div>
+
+        <div class="about-information-card">
+          <div class="about-information-label">Player version</div>
+          <div id="aboutPlayerVersion" class="about-information-value">
+            v3.1-heartbeat-1
+          </div>
+        </div>
+
+        <div class="about-information-card">
+          <div class="about-information-label">Current Health</div>
+          <div id="aboutHealthScore" class="about-information-value">
+            Waiting for telemetry
+          </div>
+        </div>
+      </div>
+
+      <div class="about-credits">
+        Digital signage management platform developed with ChatGPT.
+      </div>
+    </section>
+  </div>
+
+  <div
+    id="releaseNotesOverlay"
+    class="application-dialog-overlay"
+    hidden
+  >
+    <section
+      class="application-dialog application-dialog-wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="releaseNotesTitle"
+    >
+      <div class="application-dialog-header">
+        <div>
+          <div class="eyebrow">Version history</div>
+          <h2 id="releaseNotesTitle" class="application-dialog-title">
+            Release Notes
+          </h2>
+        </div>
+
+        <button
+          id="closeReleaseNotesButton"
+          class="application-dialog-close"
+          type="button"
+          aria-label="Close Release Notes"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="release-notes-current">
+        <div>
+          <div id="releaseNotesCurrentVersion" class="release-notes-version">
+            Version 1.7.0-dev.122 DEV
+          </div>
+
+          <div id="releaseNotesCurrentBuild" class="release-notes-build">
+            Build 122 · Development Preview
+          </div>
+        </div>
+
+        <div class="release-notes-status">
+          Development Preview
+        </div>
+      </div>
+
+      <div class="release-notes-list">
+        <article class="release-note-entry release-note-featured">
+          <div class="release-note-build">v1.7.0-dev.122 · Build 122</div>
+          <h3>Neutral Digital Signage Foundation</h3>
+          <p>Introduces independent branding, neutral interface assets and a separate configuration file. The previous live backend is not connected.</p>
+          <p>Screen routing and operating-hours customization are reserved for subsequent builds.</p>
+        </article>
+        <article class="release-note-entry">
+          <div class="release-note-build">v1.6.1 · Build 121</div>
+          <h3>Centralized Image Assets</h3>
+          <p>Signage content images can now live in the lowercase <code>assets/</code> folder while Google Sheets continues using simple filename-only image references.</p>
+          <ul>
+            <li><strong>Player:</strong> filename-only entries such as <code>Welcome.png</code> automatically resolve to <code>assets/Welcome.png</code>.</li>
+            <li><strong>Backward compatibility:</strong> explicit paths such as <code>assets/Welcome.png</code> continue to work without duplicating the folder prefix.</li>
+            <li><strong>Dashboard:</strong> previews, Image Library, picker, and Image Health checks understand the centralized asset path.</li>
+            <li><strong>Repository cleanup:</strong> legacy duplicate root signage images can be removed after validation.</li>
+            <li><strong>Apps Script:</strong> no Apps Script code or deployment change is required for this release.</li>
+          </ul>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">v1.6.0 · Build 120</div>
+          <h3>Arcade Regular Thursday / Friday Split</h3>
+          <p>Arcade Regular Thursdays and Fridays use separate Google Sheets source tabs, now available in the Holiday Schedule Manager dropdown.</p>
+          <ul>
+            <li><strong>Thursday:</strong> <code>ArcadeRegularThu</code></li>
+            <li><strong>Friday:</strong> <code>ArcadeRegularFri</code></li>
+            <li><strong>Legacy:</strong> <code>ArcadeRegularThuFri</code> remains selectable for backward compatibility.</li>
+            <li><strong>Other screens:</strong> Golf, Slush, and Info Arcade continue using their existing Thursday/Friday tabs.</li>
+            <li><strong>Activation:</strong> the shared Apps Script routing has already been activated; no further Apps Script deployment is needed for this Dashboard release.</li>
+          </ul>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">v1.5.1 · Build 119</div>
+          <h3>Current-Time Schedule Rows</h3>
+          <p>
+            Makes new Schedule Manager rows faster to create by defaulting the Start Time to the browser's current local time instead of 12:00.
+          </p>
+          <ul>
+            <li><strong>Current local time</strong> — Add Row uses the exact current hour and minute from the browser.</li>
+            <li><strong>No rounding</strong> — For example, adding a row at 17:44 creates a Start Time of 17:44.</li>
+            <li><strong>Existing schedules unchanged</strong> — Loaded rows, editing, sorting, validation, saving, and routing behavior are untouched.</li>
+            <li><strong>No Apps Script change</strong> — This is a Dashboard-only convenience improvement.</li>
+          </ul>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">v1.5.0 · Build 118</div>
+          <h3>Holiday Source Dropdowns</h3>
+          <p>
+            Makes Holiday Schedule creation safer by replacing free-text source-tab fields with controlled, screen-specific dropdowns.
+          </p>
+          <ul>
+            <li><strong>Approved source lists</strong> — Arcade, Golf, Slush, and infoArcade only show tabs that belong to that screen.</li>
+            <li><strong>Profile grouping</strong> — Choices are grouped as Holiday, Regular, Summer, and Promo where applicable.</li>
+            <li><strong>CLOSED behavior preserved</strong> — Source controls show Not Used - Closed while the underlying selections remain intact.</li>
+            <li><strong>Legacy-value protection</strong> — Existing unknown values are displayed without silently replacing them, but active open days must use an approved source before saving.</li>
+            <li><strong>No Apps Script change</strong> — Holiday Schedule Days continue storing the same exact source-tab strings.</li>
+          </ul>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">v1.4.0 · Build 117.3</div>
+          <h3>Holiday Scheduling &amp; Reliability</h3>
+          <p>
+            Major operations release focused on special-date scheduling, safer
+            administration, and system reliability.
+          </p>
+          <ul>
+            <li><strong>Holiday Schedule Manager</strong> — Date-specific opening hours, closures, labels, and reusable source tabs.</li>
+            <li><strong>Holiday Calendar Integration</strong> — Open, closed, disabled, and invalid Holiday Schedule Days appear directly in the calendar.</li>
+            <li><strong>Audit Log Retention</strong> — 30, 60, 90 days, or Forever, with manual cleanup controls.</li>
+            <li><strong>Safer Holiday Editing</strong> — Reload protection, duplicate-date validation, CLOSED-state handling, and clearer source-tab presentation.</li>
+            <li><strong>Improved Offline Fallbacks</strong> — Cached schedules preserve Profile-Aware routing information.</li>
+            <li><strong>Refresh &amp; Error Hardening</strong> — Corrected stuck refresh states, save/error response handling, cache markers, and release-readiness issues.</li>
+            <li><strong>Holiday Manager UI Refresh</strong> — Clearer grouping, status badges, and source-tab bubbles.</li>
+          </ul>
+          <p class="release-note-footnote">
+            From v1.3.0 / Build 113 to v1.4.0 / Build 117.3. Full technical changelog is available in the GitHub v1.4.0 release.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 112</div>
+          <h3>Version 1.4 Development</h3>
+          <p>
+            Feature freeze for Operations Center: Business Profiles, Store Operations,
+            Screen Intelligence, Maintenance Mode, functional Go-Live Preflight,
+            smarter Rollout Assistant, Analytics/Reporting, Operations Snapshot,
+            Profile-Aware Schedule Routing, and the four-player Daily Calendar fix.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 100</div>
+          <h3>Version 1.2 Stable</h3>
+          <p>
+            Finalized the Version 1.2 release identity, synchronized Home,
+            About, Release Notes, diagnostics, and metadata through one
+            version.json source, and prepared the v1.2.0 production release.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 87</div>
+          <h3>Operational Awareness</h3>
+          <p>
+            Made rollout readiness aware of Quiet Hours, removed competing
+            card outlines, and clarified Sleeping and not-expected states.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 86</div>
+          <h3>State Reliability</h3>
+          <p>
+            Separated manual rollout stage from live readiness, added
+            heartbeat grace states, and preserved last-known player image
+            and version information.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 85</div>
+          <h3>Monitoring Accuracy</h3>
+          <p>
+            Added persistent player-version memory, day-aware compliance,
+            startup warm-up messaging, corrected timeline fallback rendering,
+            and Light Mode calendar polish.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 84</div>
+          <h3>Version 1.2 Development</h3>
+          <p>
+            Finalized stable release identity, synchronized all build labels,
+            completed release documentation, and prepared the permanent
+            v1.1.0 rollback point.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 83</div>
+          <h3>Home Personalization</h3>
+          <p>Added section visibility controls and Comfortable or Compact Home spacing.</p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 82</div>
+          <h3>Notification History Insights</h3>
+          <p>Added history filters, search, 24-hour summary metrics, and JSON export.</p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 81</div>
+          <h3>Notification History</h3>
+          <p>Added a persistent timeline for alerts appearing, being reviewed,
+          snoozed, and resolved.</p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 80</div>
+          <h3>Notification Snoozing</h3>
+          <p>
+            Added temporary alert snoozing for 15 minutes, 1 hour, 4 hours,
+            or until tomorrow.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 79</div>
+          <h3>Notification Preferences</h3>
+          <p>
+            Added category controls and a configurable Health Score alert
+            threshold with persistent local settings.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 78</div>
+          <h3>Notification Memory</h3>
+          <p>
+            Added unread tracking, persistent review status, Mark all as read,
+            and a last-reviewed timestamp.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 77</div>
+          <h3>Notification Center</h3>
+          <p>Added proactive alerts for health, players, schedules, images, cached data, and recovery readiness.</p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 76</div>
+          <h3>Version 1.1 Navigation Polish</h3>
+          <p>
+            Added a floating Back to Top control and a live page-scroll
+            progress indicator.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 75</div>
+          <h3>Version 1.0.0 Stable</h3>
+          <p>
+            Finalized production identity, automatic environment detection,
+            stable release metadata, and the permanent v1.0.0 rollback point.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 74</div>
+          <h3>Development Diagnostics</h3>
+          <p>
+            Added a complete downloadable diagnostics snapshot for support,
+            troubleshooting, release verification, and future rollback review.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 73</div>
+          <h3>Health Score Stability</h3>
+          <p>
+            Recalibrated normal Apps Script response variance and excluded
+            isolated cold-start peaks from deductions when average performance
+            remains healthy.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 72</div>
+          <h3>About and Release Notes</h3>
+          <p>
+            Added product identity, version details, technology information,
+            and a built-in release history.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 71</div>
+          <h3>Command Palette Mouse Fix</h3>
+          <p>
+            Restored reliable mouse selection while preserving full keyboard
+            navigation.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 70</div>
+          <h3>Command Palette</h3>
+          <p>
+            Added Ctrl/Command + K global navigation with searchable
+            workspaces.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Build 69</div>
+          <h3>Grouped Navigation</h3>
+          <p>
+            Reorganized navigation into Operations, Content, Monitoring, and
+            Administration.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Builds 62–68</div>
+          <h3>Mission Control</h3>
+          <p>
+            Added Home, branded health overview, status cards, Quick Actions,
+            confidence banner, and recent activity.
+          </p>
+        </article>
+
+        <article class="release-note-entry">
+          <div class="release-note-build">Builds 55–61</div>
+          <h3>System Health and Rollout</h3>
+          <p>
+            Added telemetry, Health Score, heartbeat, player version
+            compliance, go-live checks, and controlled rollout tracking.
+          </p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <button
+    id="backToTopButton"
+    class="back-to-top-button"
+    type="button"
+    aria-label="Back to top"
+    title="Back to top"
+    hidden
+  >
+    <span class="back-to-top-icon" aria-hidden="true">↑</span>
+    <span class="back-to-top-label">Top</span>
+  </button>
+
+    <script src="js/dashboard.js?build=122" defer></script>
+
+
+  <div id="playerDetailsBackdrop" class="player-details-backdrop" hidden></div>
+
+  <aside
+    id="playerDetailsDrawer"
+    class="player-details-drawer"
+    aria-hidden="true"
+    aria-labelledby="playerDetailsTitle"
+  >
+    <div class="player-details-drawer-header">
+      <div>
+        <button
+          id="backToPlayerListButton"
+          class="player-details-back"
+          type="button"
+          hidden
+        >
+          ← Back to players
+        </button>
+        <div id="playerDetailsEyebrow" class="eyebrow">Player details</div>
+        <h2 id="playerDetailsTitle">Player</h2>
+      </div>
+      <button
+        id="closePlayerDetailsButton"
+        class="player-details-close"
+        type="button"
+        aria-label="Close player details"
+      >
+        ×
+      </button>
+    </div>
+
+    <div id="playerDetailsContent" class="player-details-content">
+      <div class="player-details-empty">
+        Select a player to view its current image, heartbeat, version, and operational status.
+      </div>
+    </div>
+  </aside>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "version": "1.7.0-dev.122",
+  "displayVersion": "1.7.0-dev.122",
+  "channel": "DEV",
+  "build": "122",
+  "status": "Development Preview",
+  "releaseName": "Neutral Digital Signage Foundation",
+  "tag": "v1.7.0-dev.122",
+  "basedOnVersion": "1.6.1",
+  "basedOnBuild": "121",
+  "feature": "Neutral branding and disconnected development configuration",
+  "label": "Development Preview"
+}
