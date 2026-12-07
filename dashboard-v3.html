@@ -24,9 +24,9 @@
     <link rel="stylesheet" href="css/dashboard.css?build=122">
 
   <meta name="application-name" content="Digital Signage Manager">
-  <meta name="dashboard-version" content="1.7.0-dev.126.2">
+  <meta name="dashboard-version" content="1.7.0-dev.126.2.1">
   <meta name="dashboard-channel" content="dev">
-  <meta name="dashboard-build" content="126.2">
+  <meta name="dashboard-build" content="126.2.1">
 
 
 
@@ -344,7 +344,7 @@
       <section class="mission-hero">
         <div class="mission-hero-copy">
           <div id="applicationVersionBadge" class="mission-version-badge">
-            Version 1.7.0-dev.126.2 DEV
+            Version 1.7.0-dev.126.2.1 DEV
           </div>
 
           <h2
@@ -463,7 +463,7 @@
       </section>
 
       <div class="release-candidate-banner" role="status">
-        <strong>Version 1.7.0-dev.126.2 · Development Preview</strong>
+        <strong>Version 1.7.0-dev.126.2.1 · Development Preview</strong>
         <span>Build 125 · Configurable profiles and planned routing. New backend not configured.</span>
       </div>
 
@@ -665,7 +665,7 @@
                 Profile-Aware Schedule Routing
               </h4>
               <p class="schedule-routing-description">
-                Stable player URLs stay unchanged. Configure profiles and weekday source tabs in Profile Manager. Planned routes are shown separately from live backend responses.
+                Stable player URLs stay unchanged. Configure profiles and weekday schedule IDs in Profile Manager. Planned routes are shown separately from live backend responses.
               </p>
             </div>
 
@@ -2192,7 +2192,7 @@
 
     <section id="centralSettingsWorkspace" class="workspace">
       <section class="holiday-schedule-manager">
-        <div class="manager-header"><div><div class="eyebrow">Build 126.2 · Central synchronization</div><h2 class="manager-title">Central Settings</h2><p class="manager-description">Manage the independent central configuration or transfer a local backup.</p></div></div>
+        <div class="manager-header"><div><div class="eyebrow">Build 126.2.1 · Central synchronization</div><h2 class="manager-title">Central Settings</h2><p class="manager-description">Manage the independent central configuration or transfer a local backup.</p></div></div>
         <div id="centralModeNotice" class="schedule-routing-notice"><strong>Local preview:</strong> Save your changes in each manager first. Copy the local bundle into the private Apps Script admin page to store it centrally. On another device, copy the saved central bundle back here and import it. For direct central saves, open your owner-only Apps Script Dashboard. Live player feeds remain disconnected.</div>
         <div class="holiday-schedule-manager-actions" id="privateDashboardLink"><label>Private Apps Script web app URL <input id="privateDashboardUrl" class="holiday-schedule-input" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><button id="openPrivateDashboard" class="button" type="button">Open central Dashboard</button></div><div class="holiday-schedule-manager-actions"><button id="centralSettingsExport" class="button button-primary" type="button">Prepare local bundle</button><button id="centralSettingsDownload" class="button" type="button">Download local backup</button><button id="centralSettingsCopy" class="button" type="button">Copy bundle</button></div>
         <label for="centralSettingsJson">Settings bundle (JSON)</label><textarea id="centralSettingsJson" class="holiday-schedule-input" style="width:100%;min-height:300px;box-sizing:border-box;font-family:monospace" spellcheck="false" placeholder="Prepare local settings or paste a bundle from the private backend"></textarea>
@@ -2204,8 +2204,8 @@
 
     <section id="profileWorkspace" class="workspace">
       <section class="holiday-schedule-manager">
-        <div class="manager-header"><div><div class="eyebrow">Build 125 · Operating configuration</div><h2 class="manager-title">Profile Manager</h2><p class="manager-description">Create date-range profiles, optionally override weekly hours, and plan the schedule tab for each screen and weekday.</p></div></div>
-        <div id="profileCentralNotice" class="schedule-routing-notice"><strong>Local preview:</strong> The default profile uses Business Hours Manager year-round unless an enabled date-range profile applies. Date ranges are inclusive and cannot overlap. Holiday overrides retain priority. Planned source tabs are not created or read from Google Sheets until backend integration. Settings are saved in this browser only.</div>
+        <div class="manager-header"><div><div class="eyebrow">Build 125 · Operating configuration</div><h2 class="manager-title">Profile Manager</h2><p class="manager-description">Create date-range profiles, optionally override weekly hours, and plan the schedule ID for each screen and weekday.</p></div></div>
+        <div id="profileCentralNotice" class="schedule-routing-notice"><strong>Local preview:</strong> The default profile uses Business Hours Manager year-round unless an enabled date-range profile applies. Date ranges are inclusive and cannot overlap. Holiday overrides retain priority. Planned schedule IDs are local only until connected to the private backend. Settings are saved in this browser only.</div>
         <div class="holiday-schedule-manager-actions"><button id="profileAdd" class="button" type="button">＋ Add profile</button><button id="profileSave" class="button button-primary" type="button">Save profiles</button><button id="profileCancel" class="button" type="button">Discard changes</button><button id="profileExport" class="button" type="button">Export saved profiles</button></div>
         <p id="profileNotice" aria-live="polite" class="manager-description" style="min-height:1.4em"></p>
         <div id="profileList" class="holiday-schedule-manager-actions" aria-label="Choose profile"></div>
@@ -2214,11 +2214,11 @@
           <label>Profile name <input id="profileName" class="holiday-schedule-input" maxlength="64"></label>
           <div id="profileDateFields" style="margin-top:12px" hidden><div class="holiday-schedule-manager-actions"><label>Start date <input type="date" id="profileStart" class="holiday-schedule-input"></label><label>End date <input type="date" id="profileEnd" class="holiday-schedule-input"></label><label><input type="checkbox" id="profileEnabled"> Enabled</label><label><input type="checkbox" id="profileCustomHours"> Override weekly hours</label></div></div>
           <div id="profileHoursWrap" hidden><h3 class="manager-title">Profile-specific hours</h3><p class="manager-description">Overrides Business Hours Manager only during this profile. Turning off the override discards these custom hours from the draft.</p><div class="holiday-schedule-table-wrap"><table class="holiday-schedule-table"><thead><tr><th>Day</th><th>Open?</th><th>Opening</th><th>Closing</th></tr></thead><tbody id="profileHoursBody"></tbody></table></div></div>
-          <h3 class="manager-title" style="margin-top:22px">Planned schedule routing</h3><p class="manager-description">Choose a screen and enter the exact future sheet tab name for each day. Leave blank to use the suggested name. Reuse a tab across several days if desired. Closed days use the Closed day route.</p>
+          <h3 class="manager-title" style="margin-top:22px">Planned schedule routing</h3><p class="manager-description">Choose a screen and enter a schedule ID for each day. Leave blank to use the suggested ID. Reuse an ID across several days or screens to share the same schedule. Closed days use the Closed day route.</p>
           <label>Screen <select id="profileRouteScreen" class="manager-select"></select></label>
-          <div class="holiday-schedule-table-wrap" style="margin-top:12px"><table class="holiday-schedule-table"><thead><tr><th>Day</th><th>Schedule tab</th></tr></thead><tbody id="profileRouteBody"></tbody></table></div>
+          <div class="holiday-schedule-table-wrap" style="margin-top:12px"><table class="holiday-schedule-table"><thead><tr><th>Day</th><th>Schedule ID</th></tr></thead><tbody id="profileRouteBody"></tbody></table></div>
         </div>
-        <h3 class="manager-title" style="margin-top:24px">Saved routing preview</h3><p class="manager-description">Preview saved base profile routes for a date. Holiday and promo overrides may replace them in the live backend.</p><label>Preview date <input type="date" id="profilePreviewDate" class="holiday-schedule-input"></label><p id="profilePreviewLabel" class="manager-description" aria-live="polite"></p><div class="holiday-schedule-table-wrap"><table class="holiday-schedule-table"><thead><tr><th>Screen</th><th>Planned base source tab</th></tr></thead><tbody id="profilePreviewBody"></tbody></table></div>
+        <h3 class="manager-title" style="margin-top:24px">Saved routing preview</h3><p class="manager-description">Preview saved base profile routes for a date. Holiday and promo overrides may replace them in the live backend.</p><label>Preview date <input type="date" id="profilePreviewDate" class="holiday-schedule-input"></label><p id="profilePreviewLabel" class="manager-description" aria-live="polite"></p><div class="holiday-schedule-table-wrap"><table class="holiday-schedule-table"><thead><tr><th>Screen</th><th>Planned base schedule ID</th></tr></thead><tbody id="profilePreviewBody"></tbody></table></div>
       </section>
     </section>
 
@@ -5036,11 +5036,11 @@
       <div class="release-notes-current">
         <div>
           <div id="releaseNotesCurrentVersion" class="release-notes-version">
-            Version 1.7.0-dev.126.2 DEV
+            Version 1.7.0-dev.126.2.1 DEV
           </div>
 
           <div id="releaseNotesCurrentBuild" class="release-notes-build">
-            Build 126.2 · Development Preview
+            Build 126.2.1 · Development Preview
           </div>
         </div>
 
@@ -5051,7 +5051,7 @@
 
       <div class="release-notes-list">
         <article class="release-note-entry release-note-featured">
-          <div class="release-note-build">v1.7.0-dev.126.2 · Build 126.2</div><h3>Central settings foundation</h3><p>Authenticated central Dashboard saves, revision checks and schedule tab provisioning.</p></article><article class="release-note-entry"><div class="release-note-build">v1.7.0-dev.125 · Build 125</div>
+          <div class="release-note-build">v1.7.0-dev.126.2.1 · Build 126.2.1</div><h3>Centralized schedules</h3><p>One Schedules table, verified legacy migration, owner-confirmed cleanup and additive schedule IDs. Central settings and revision protection retained.</p></article><article class="release-note-entry"><div class="release-note-build">v1.7.0-dev.125 · Build 125</div>
           <h3>Configurable profiles and routing</h3><p>Default year-round profile, custom inclusive date ranges, optional weekly hours, per-screen weekday source tabs and saved route preview. Live routing and synchronization remain pending.</p>
         </article>
         <article class="release-note-entry">
@@ -5352,7 +5352,7 @@
     <span class="back-to-top-label">Top</span>
   </button>
 
-    <script src="js/central-sync.js?build=126.2"></script>
+    <script src="js/central-sync.js?build=126.2.1"></script>
 
 
   <div id="playerDetailsBackdrop" class="player-details-backdrop" hidden></div>

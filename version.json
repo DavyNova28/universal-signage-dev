@@ -1,13 +1,13 @@
 {
-  "version": "1.7.0-dev.126.2",
-  "displayVersion": "1.7.0-dev.126.2",
+  "version": "1.7.0-dev.126.2.1",
+  "displayVersion": "1.7.0-dev.126.2.1",
   "channel": "DEV",
-  "build": "126.2",
+  "build": "126.2.1",
   "status": "Development Preview",
-  "releaseName": "Central synchronization and schedule provisioning",
-  "tag": "v1.7.0-dev.126.2",
-  "basedOnVersion": "1.7.0-dev.126.1",
-  "basedOnBuild": "126.1",
-  "feature": "Owner-only Dashboard saves and additive schedule tab creation",
+  "releaseName": "Centralized schedule table",
+  "tag": "v1.7.0-dev.126.2.1",
+  "basedOnVersion": "1.7.0-dev.126.2",
+  "basedOnBuild": "126.2",
+  "feature": "One Schedules table with verified migration and explicit legacy cleanup",
   "label": "Development Preview"
 }
