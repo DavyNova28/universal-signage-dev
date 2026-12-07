@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="css/dashboard.css?build=122">
 
   <meta name="application-name" content="Digital Signage Manager">
-  <meta name="dashboard-version" content="1.7.0-dev.124">
+  <meta name="dashboard-version" content="1.7.0-dev.124.1">
   <meta name="dashboard-channel" content="dev">
   <meta name="dashboard-build" content="124">
   <script src="config.js"></script>
@@ -338,7 +338,7 @@
       <section class="mission-hero">
         <div class="mission-hero-copy">
           <div id="applicationVersionBadge" class="mission-version-badge">
-            Version 1.7.0-dev.124 DEV
+            Version 1.7.0-dev.124.1 DEV
           </div>
 
           <h2
@@ -377,7 +377,7 @@
           </div>
 
           <div class="mission-build-line">
-            <span id="applicationBuildLabel">Build 124</span>
+            <span id="applicationBuildLabel">Build 124.1</span>
             <span aria-hidden="true">•</span>
             <span id="missionEnvironmentLabel">Detecting Environment</span>
           </div>
@@ -457,8 +457,8 @@
       </section>
 
       <div class="release-candidate-banner" role="status">
-        <strong>Version 1.7.0-dev.124 · Development Preview</strong>
-        <span>Build 124 · Business Hours Manager preview. New backend not configured.</span>
+        <strong>Version 1.7.0-dev.124.1 · Development Preview</strong>
+        <span>Build 124.1 · Settings save navigation fix. New backend not configured.</span>
       </div>
 
       <!--
@@ -2186,7 +2186,7 @@
 
     <section id="businessHoursWorkspace" class="workspace">
       <section class="holiday-schedule-manager">
-        <div class="manager-header"><div><div class="eyebrow">Build 124 · Operating configuration</div><h2 class="manager-title">Business Hours Manager</h2><p class="manager-description">Choose the days and hours your installation operates. These hours drive the Dashboard's opening status, expected player activity and quiet hours.</p></div><div id="businessHoursCount" class="manager-status"></div></div>
+        <div class="manager-header"><div><div class="eyebrow">Build 124.1 · Operating configuration</div><h2 class="manager-title">Business Hours Manager</h2><p class="manager-description">Choose the days and hours your installation operates. These hours drive the Dashboard's opening status, expected player activity and quiet hours.</p></div><div id="businessHoursCount" class="manager-status"></div></div>
         <div class="schedule-routing-notice"><strong>Local preview:</strong> Saved hours apply to this browser only, including player pages opened in the same browser and origin. Other devices will not receive them until the independent backend is connected. Times use the device's local time zone. Use one same-day interval per day; overnight hours are not supported. All days begin closed.</div>
         <div class="holiday-schedule-manager-actions"><button id="businessHoursSave" class="button button-primary" type="button">Save business hours</button><button id="businessHoursCancel" class="button" type="button">Discard changes</button><button id="businessHoursCopyMonday" class="button" type="button">Copy Monday to all days</button><button id="businessHoursExport" class="button" type="button">Export saved hours</button></div>
         <div id="businessHoursNotice" aria-live="polite" class="manager-description" style="min-height:1.4em"></div>
@@ -4998,11 +4998,11 @@
       <div class="release-notes-current">
         <div>
           <div id="releaseNotesCurrentVersion" class="release-notes-version">
-            Version 1.7.0-dev.124 DEV
+            Version 1.7.0-dev.124.1 DEV
           </div>
 
           <div id="releaseNotesCurrentBuild" class="release-notes-build">
-            Build 124 · Development Preview
+            Build 124.1 · Development Preview
           </div>
         </div>
 
@@ -5013,6 +5013,10 @@
 
       <div class="release-notes-list">
         <article class="release-note-entry release-note-featured">
+          <div class="release-note-build">v1.7.0-dev.124.1 · Build 124</div>
+          <h3>Settings save navigation fix</h3><p>Saving screen settings or business hours refreshes the Dashboard and returns to the same manager with a success message.</p>
+        </article>
+        <article class="release-note-entry">
           <div class="release-note-build">v1.7.0-dev.124 · Build 124</div>
           <h3>Business Hours Manager — Weekly operating hours</h3><p>Configurable days and times, neutral defaults, and shared local polling rules. Central synchronization and seasonal routing remain pending.</p>
         </article>
@@ -5306,7 +5310,7 @@
     <span class="back-to-top-label">Top</span>
   </button>
 
-    <script src="js/dashboard.js?build=124" defer></script>
+    <script src="js/dashboard.js?build=124.1" defer></script>
 
 
   <div id="playerDetailsBackdrop" class="player-details-backdrop" hidden></div>

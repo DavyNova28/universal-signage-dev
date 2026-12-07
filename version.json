@@ -1,13 +1,13 @@
 {
-  "version": "1.7.0-dev.124",
-  "displayVersion": "1.7.0-dev.124",
+  "version": "1.7.0-dev.124.1",
+  "displayVersion": "1.7.0-dev.124.1",
   "channel": "DEV",
-  "build": "124",
+  "build": "124.1",
   "status": "Development Preview",
-  "releaseName": "Business Hours Manager \u2014 Local Preview",
-  "tag": "v1.7.0-dev.124",
-  "basedOnVersion": "1.7.0-dev.123",
-  "basedOnBuild": "123",
-  "feature": "Configurable weekly operating hours and local player polling",
+  "releaseName": "Settings Save Navigation Fix",
+  "tag": "v1.7.0-dev.124.1",
+  "basedOnVersion": "1.7.0-dev.124",
+  "basedOnBuild": "124",
+  "feature": "Return to the settings manager after saving",
   "label": "Development Preview"
 }
