@@ -181,7 +181,7 @@
      * contacted at all.
      */
     const PLAYER_VERSION =
-      "v3.2-neutral-122";
+      "v3.2-neutral-123";
 
     const ACTIVE_FEED_POLL_MS = 30000;
 
@@ -192,14 +192,7 @@
      * polling window so all Fire Sticks do not contact Apps
      * Script at the same moment.
      */
-    const SCREEN_POLL_OFFSETS_SECONDS = {
-      Arcade: 3,
-      ArcadeWeek: 8,
-      ArcadeSunday: 13,
-      Golf: 18,
-      Slush: 23,
-      infoArcade: 28
-    };
+    const SCREEN_POLL_OFFSETS_SECONDS = Object.freeze({});
 
     /*
      * Exact active polling window.
@@ -231,15 +224,15 @@
      *
      * Examples:
      *
-     * ?screen=Arcade
+     * ?screen=screen-1
      *
-     * ?screen=Arcade&debug=1
+     * ?screen=screen-1&debug=1
      */
     const queryParameters =
       new URLSearchParams(window.location.search);
 
     const SCREEN_NAME =
-      queryParameters.get("screen") || "Schedule";
+      queryParameters.get("screen") || "screen-1";
 
     const DEBUG_MODE =
       queryParameters.get("debug") === "1";

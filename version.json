@@ -1,13 +1,13 @@
 {
-  "version": "1.7.0-dev.122.1",
-  "displayVersion": "1.7.0-dev.122.1",
+  "version": "1.7.0-dev.123",
+  "displayVersion": "1.7.0-dev.123",
   "channel": "DEV",
-  "build": "122.1",
+  "build": "123",
   "status": "Development Preview",
-  "releaseName": "Home Navigation Fix",
-  "tag": "v1.7.0-dev.122.1",
-  "basedOnVersion": "1.6.1",
-  "basedOnBuild": "121",
-  "feature": "Safe Home navigation and missing schedule handling",
+  "releaseName": "Screen Manager \u2014 Local Preview",
+  "tag": "v1.7.0-dev.123",
+  "basedOnVersion": "1.7.0-dev.122.1",
+  "basedOnBuild": "122.1",
+  "feature": "Neutral permanent screen IDs; local add, rename, archive and restore",
   "label": "Development Preview"
 }

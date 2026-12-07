@@ -24,10 +24,29 @@
     <link rel="stylesheet" href="css/dashboard.css?build=122">
 
   <meta name="application-name" content="Digital Signage Manager">
-  <meta name="dashboard-version" content="1.7.0-dev.122.1">
+  <meta name="dashboard-version" content="1.7.0-dev.123">
   <meta name="dashboard-channel" content="dev">
   <meta name="dashboard-build" content="122">
   <script src="config.js"></script>
+  <script src="js/screen-registry.js?build=123"></script>
+  <style>
+    /* Build 123 — compact screen registry and variable-width holiday groups. */
+    #screenRegistryWorkspace .holiday-schedule-table { min-width:540px; }
+    #screenRegistryWorkspace .holiday-schedule-table td:nth-child(2) { width:48%; }
+    #screenRegistryWorkspace .holiday-schedule-table td:last-child { width:112px; }
+    #screenRegistryWorkspace #screenRegistryNotice { min-height:1.4em; }
+    #holidayScheduleManagerWorkspace .holiday-schedule-table tbody td:nth-child(n),
+    #holidayScheduleManagerWorkspace .holiday-schedule-column-row th:nth-child(n) { border-left:0; }
+    #holidayScheduleManagerWorkspace .holiday-schedule-table tbody td:first-child,
+    #holidayScheduleManagerWorkspace .holiday-schedule-table tbody td:nth-child(3),
+    #holidayScheduleManagerWorkspace .holiday-schedule-table tbody td:nth-child(5),
+    #holidayScheduleManagerWorkspace .holiday-schedule-table tbody td:nth-last-child(3),
+    #holidayScheduleManagerWorkspace .holiday-schedule-table tbody td:last-child,
+    #holidayScheduleManagerWorkspace .holiday-schedule-column-row th:nth-child(3),
+    #holidayScheduleManagerWorkspace .holiday-schedule-column-row th:nth-child(5),
+    #holidayScheduleManagerWorkspace .holiday-schedule-column-row th:nth-last-child(3),
+    #holidayScheduleManagerWorkspace .holiday-schedule-column-row th:last-child { border-left:1px solid rgba(148,163,184,.18); }
+  </style>
 </head>
 
 <body>
@@ -233,6 +252,7 @@
           class="workspace-nav-menu workspace-nav-menu-right"
           hidden
         >
+          <button id="screenRegistryTab" class="workspace-nav-item" type="button">Screen Manager</button>
           <button id="controlCenterTab" class="workspace-nav-item" type="button">
             Control Center
           </button>
@@ -316,7 +336,7 @@
       <section class="mission-hero">
         <div class="mission-hero-copy">
           <div id="applicationVersionBadge" class="mission-version-badge">
-            Version 1.7.0-dev.122.1 DEV
+            Version 1.7.0-dev.123 DEV
           </div>
 
           <h2
@@ -355,7 +375,7 @@
           </div>
 
           <div class="mission-build-line">
-            <span id="applicationBuildLabel">Build 122.1</span>
+            <span id="applicationBuildLabel">Build 123</span>
             <span aria-hidden="true">•</span>
             <span id="missionEnvironmentLabel">Detecting Environment</span>
           </div>
@@ -435,8 +455,8 @@
       </section>
 
       <div class="release-candidate-banner" role="status">
-        <strong>Version 1.7.0-dev.122.1 · Development Preview</strong>
-        <span>Build 122.1 · Neutral branding preview. New backend not configured.</span>
+        <strong>Version 1.7.0-dev.123 · Development Preview</strong>
+        <span>Build 123 · Screen Manager preview. New backend not configured.</span>
       </div>
 
       <!--
@@ -659,7 +679,7 @@
           </div>
 
           <div class="schedule-routing-notice">
-            Summer Sunday routes automatically to dedicated Sunday sources where configured. Legacy ArcadeWeek and ArcadeSunday URLs remain accepted and normalize to Arcade.
+            Summer Sunday routes can use dedicated sources when configured in the new backend.
           </div>
 
           <section class="promo-rules-panel" aria-labelledby="promoRulesTitle">
@@ -700,8 +720,7 @@
             <div id="promoRulesMessage" class="promo-rules-message"></div>
 
             <div class="schedule-routing-notice">
-              Default v1.4 rules: Golf on Wednesday → <strong>GolfPromoWednesday</strong>,
-              Arcade on Thursday → <strong>ArcadePromoThursday</strong>. Both start OFF.
+              No default promotional rules. Add rules for your own screens after the new backend is configured.
             </div>
           </section>
         </section>
@@ -1678,7 +1697,7 @@
                 class="manager-input"
                 type="text"
                 maxlength="80"
-                placeholder="Example: Arcade closing schedule"
+                placeholder="Example: Screen closing schedule"
               >
             </label>
 
@@ -2163,6 +2182,16 @@
     </section>
 
 
+    <section id="screenRegistryWorkspace" class="workspace">
+      <section class="holiday-schedule-manager">
+        <div class="manager-header"><div><div class="eyebrow">Build 123 · Screen configuration</div><h2 class="manager-title">Screen Manager</h2><p class="manager-description">Add, rename or archive screens. The permanent ID is used for player URLs and schedule routing; changing the display name does not change that ID.</p></div><div id="screenRegistryCount" class="manager-status"></div></div>
+        <div class="schedule-routing-notice"><strong>Local preview:</strong> Settings are saved in this browser only. Adding or removing a screen changes Dashboard configuration, not the physical player, OptiSigns, or Google Sheets. Central synchronization and schedule provisioning require the new backend. Save before exporting.</div>
+        <div class="holiday-schedule-manager-actions"><button id="screenRegistryAdd" class="button" type="button">＋ Add screen</button><button id="screenRegistrySave" class="button button-primary" type="button">Save screen settings</button><button id="screenRegistryCancel" class="button" type="button">Discard changes</button><button id="screenRegistryExport" class="button" type="button">Export saved settings</button></div>
+        <div id="screenRegistryNotice" aria-live="polite" class="manager-description"></div>
+        <div class="holiday-schedule-table-wrap"><table class="holiday-schedule-table"><thead><tr><th>Permanent ID</th><th>Display name</th><th>Status</th><th>Actions</th></tr></thead><tbody id="screenRegistryBody"></tbody></table></div>
+      </section>
+    </section>
+
     <section id="holidayScheduleManagerWorkspace" class="workspace">
       <section class="holiday-schedule-manager">
         <div class="manager-header">
@@ -2186,12 +2215,12 @@
               <tr class="holiday-schedule-group-row">
                 <th colspan="2" class="holiday-group-special">Special day</th>
                 <th colspan="2" class="holiday-group-hours">Business hours</th>
-                <th colspan="4" class="holiday-group-tabs">Schedule tabs (reusable tabs)</th>
+                <th id="holidayScreenGroupHeader" colspan="4" class="holiday-group-tabs">Schedule tabs (reusable tabs)</th>
                 <th colspan="2" class="holiday-group-status">Status</th>
                 <th class="holiday-group-actions">Actions</th>
               </tr>
               <tr class="holiday-schedule-column-row">
-                <th>Date</th><th>Label</th><th>Open</th><th>Close</th><th>Arcade Tab</th><th>Golf Tab</th><th>Slush Tab</th><th>infoArcade Tab</th><th>Closed</th><th>Enabled</th><th></th>
+                <th>Date</th><th>Label</th><th>Open</th><th>Close</th><th data-holiday-screen-placeholder>Screen tabs</th><th>Closed</th><th>Enabled</th><th></th>
               </tr>
             </thead>
             <tbody id="holidayScheduleManagerBody"><tr><td colspan="11" class="manager-empty">Loading Holiday Schedule Days…</td></tr></tbody>
@@ -4956,11 +4985,11 @@
       <div class="release-notes-current">
         <div>
           <div id="releaseNotesCurrentVersion" class="release-notes-version">
-            Version 1.7.0-dev.122.1 DEV
+            Version 1.7.0-dev.123 DEV
           </div>
 
           <div id="releaseNotesCurrentBuild" class="release-notes-build">
-            Build 122.1 · Development Preview
+            Build 123 · Development Preview
           </div>
         </div>
 
@@ -4971,11 +5000,11 @@
 
       <div class="release-notes-list">
         <article class="release-note-entry release-note-featured">
-          <div class="release-note-build">v1.7.0-dev.122.1 · Build 122.1</div>
-          <h3>Neutral Digital Signage Foundation — Home Navigation Fix</h3>
-          <p>Home navigation now works even when schedule data is missing. Rollout readiness checks safely handle unavailable schedules.</p>
+          <div class="release-note-build">v1.7.0-dev.123 · Build 123</div>
+          <h3>Screen Manager — Flexible screen configuration</h3>
+          <p>Add, rename, archive and restore screens with permanent neutral IDs. Settings are browser-local until the new backend is connected. The Home navigation fix is retained.</p>
           <p>Introduces independent branding, neutral interface assets and a separate configuration file. The previous live backend is not connected.</p>
-          <p>Screen routing and operating-hours customization are reserved for subsequent builds.</p>
+          <p>Central screen synchronization, schedule routing and operating-hours customization are reserved for subsequent builds.</p>
         </article>
         <article class="release-note-entry">
           <div class="release-note-build">v1.6.1 · Build 121</div>
@@ -4990,18 +5019,7 @@
           </ul>
         </article>
 
-        <article class="release-note-entry">
-          <div class="release-note-build">v1.6.0 · Build 120</div>
-          <h3>Arcade Regular Thursday / Friday Split</h3>
-          <p>Arcade Regular Thursdays and Fridays use separate Google Sheets source tabs, now available in the Holiday Schedule Manager dropdown.</p>
-          <ul>
-            <li><strong>Thursday:</strong> <code>ArcadeRegularThu</code></li>
-            <li><strong>Friday:</strong> <code>ArcadeRegularFri</code></li>
-            <li><strong>Legacy:</strong> <code>ArcadeRegularThuFri</code> remains selectable for backward compatibility.</li>
-            <li><strong>Other screens:</strong> Golf, Slush, and Info Arcade continue using their existing Thursday/Friday tabs.</li>
-            <li><strong>Activation:</strong> the shared Apps Script routing has already been activated; no further Apps Script deployment is needed for this Dashboard release.</li>
-          </ul>
-        </article>
+        
 
         <article class="release-note-entry">
           <div class="release-note-build">v1.5.1 · Build 119</div>
@@ -5024,7 +5042,7 @@
             Makes Holiday Schedule creation safer by replacing free-text source-tab fields with controlled, screen-specific dropdowns.
           </p>
           <ul>
-            <li><strong>Approved source lists</strong> — Arcade, Golf, Slush, and infoArcade only show tabs that belong to that screen.</li>
+            <li><strong>Approved source lists</strong> — Each configured screen shows its own proposed source tabs.</li>
             <li><strong>Profile grouping</strong> — Choices are grouped as Holiday, Regular, Summer, and Promo where applicable.</li>
             <li><strong>CLOSED behavior preserved</strong> — Source controls show Not Used - Closed while the underlying selections remain intact.</li>
             <li><strong>Legacy-value protection</strong> — Existing unknown values are displayed without silently replacing them, but active open days must use an approved source before saving.</li>
@@ -5271,7 +5289,7 @@
     <span class="back-to-top-label">Top</span>
   </button>
 
-    <script src="js/dashboard.js?build=122.1" defer></script>
+    <script src="js/dashboard.js?build=123" defer></script>
 
 
   <div id="playerDetailsBackdrop" class="player-details-backdrop" hidden></div>

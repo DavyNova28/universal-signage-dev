@@ -1838,6 +1838,7 @@
     }
   </style>
   <script src="config.js"></script>
+  <script src="js/screen-registry.js?build=123"></script>
 </head>
 
 <body>
@@ -2373,14 +2374,8 @@
     const SCHEDULE_FEED_URL =
       window.SIGNAGE_CONFIG.scheduleFeedUrl || "./PASTE_YOUR_APPS_SCRIPT.js";
 
-    const SCREEN_NAMES = [
-      "Arcade",
-      "ArcadeWeek",
-      "ArcadeSunday",
-      "Golf",
-      "Slush",
-      "infoArcade"
-    ];
+    const SCREEN_NAMES = SignageScreens.active();
+    const screenLabel = id => SignageScreens.label(id);
 
     const DATA_REFRESH_MS = 30000;
     const LIVE_UPDATE_MS = 1000;
@@ -2830,7 +2825,7 @@
           <div class="card-header">
             <div>
               <h2 class="screen-name">
-                ${escapeHtml(screenName)}
+                ${escapeHtml(screenLabel(screenName))}
               </h2>
 
               <div
@@ -2853,7 +2848,7 @@
             <img
               id="preview-${safeId}"
               class="preview-image"
-              alt="Current scheduled preview for ${escapeHtml(screenName)}"
+              alt="Current scheduled preview for ${escapeHtml(screenLabel(screenName))}"
             >
 
             <div
@@ -4089,7 +4084,7 @@
               </div>
 
               <div class="upcoming-screen">
-                ${escapeHtml(item.screenName)}
+                ${escapeHtml(screenLabel(item.screenName))}
               </div>
 
               <div class="upcoming-image">
@@ -4424,7 +4419,7 @@
         SCREEN_NAMES
           .map(screenName => `
             <option value="${escapeHtml(screenName)}">
-              ${escapeHtml(screenName)}
+              ${escapeHtml(screenLabel(screenName))}
             </option>
           `)
           .join("");
