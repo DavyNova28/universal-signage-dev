@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="css/dashboard.css?build=122">
 
   <meta name="application-name" content="Digital Signage Manager">
-  <meta name="dashboard-version" content="1.7.0-dev.125">
+  <meta name="dashboard-version" content="1.7.0-dev.126.1">
   <meta name="dashboard-channel" content="dev">
   <meta name="dashboard-build" content="124">
   <script src="config.js"></script>
@@ -32,6 +32,7 @@
   <script src="js/business-hours.js?build=124"></script>
   <script src="js/profile-registry.js?build=125"></script>
   <script src="js/profile-manager.js?build=125"></script>
+  <script src="js/settings-transfer.js?build=126.1"></script>
   <style>
     /* Build 123 — compact screen registry and variable-width holiday groups. */
     #screenRegistryWorkspace .holiday-schedule-table { min-width:540px; }
@@ -258,6 +259,7 @@
           <button id="screenRegistryTab" class="workspace-nav-item" type="button">Screen Manager</button>
           <button id="businessHoursTab" class="workspace-nav-item" type="button">Business Hours Manager</button>
           <button id="profileTab" class="workspace-nav-item" type="button">Profile Manager</button>
+          <button id="centralSettingsTab" class="workspace-nav-item" type="button">Central Settings</button>
           <button id="controlCenterTab" class="workspace-nav-item" type="button">
             Control Center
           </button>
@@ -341,7 +343,7 @@
       <section class="mission-hero">
         <div class="mission-hero-copy">
           <div id="applicationVersionBadge" class="mission-version-badge">
-            Version 1.7.0-dev.125 DEV
+            Version 1.7.0-dev.126.1 DEV
           </div>
 
           <h2
@@ -460,7 +462,7 @@
       </section>
 
       <div class="release-candidate-banner" role="status">
-        <strong>Version 1.7.0-dev.125 · Development Preview</strong>
+        <strong>Version 1.7.0-dev.126.1 · Development Preview</strong>
         <span>Build 125 · Configurable profiles and planned routing. New backend not configured.</span>
       </div>
 
@@ -2186,6 +2188,18 @@
       </section>
     </section>
 
+
+    <section id="centralSettingsWorkspace" class="workspace">
+      <section class="holiday-schedule-manager">
+        <div class="manager-header"><div><div class="eyebrow">Build 126.1 · Backend foundation</div><h2 class="manager-title">Central Settings</h2><p class="manager-description">Transfer saved screen, weekly hours and profile settings as one validated bundle.</p></div></div>
+        <div class="schedule-routing-notice"><strong>Manual transfer preview:</strong> Save your changes in each manager first. Copy the local bundle into the private Apps Script admin page to store it centrally. On another device, copy the saved central bundle back here and import it. No automatic synchronization or live player feed is enabled yet.</div>
+        <div class="holiday-schedule-manager-actions"><button id="centralSettingsExport" class="button button-primary" type="button">Prepare local bundle</button><button id="centralSettingsDownload" class="button" type="button">Download local backup</button><button id="centralSettingsCopy" class="button" type="button">Copy bundle</button></div>
+        <label for="centralSettingsJson">Settings bundle (JSON)</label><textarea id="centralSettingsJson" class="holiday-schedule-input" style="width:100%;min-height:300px;box-sizing:border-box;font-family:monospace" spellcheck="false" placeholder="Prepare local settings or paste a bundle from the private backend"></textarea>
+        <div class="holiday-schedule-manager-actions"><button id="centralSettingsCheck" class="button" type="button">Validate bundle</button><button id="centralSettingsImport" class="button" type="button">Import into this browser</button></div>
+        <p id="centralSettingsNotice" class="manager-description" aria-live="polite"></p>
+        <p class="manager-description">The bundle contains saved configuration only, not schedules, assets, audit history or credentials. Keep your Apps Script deployment private. The existing player endpoint remains disconnected.</p>
+      </section>
+    </section>
 
     <section id="profileWorkspace" class="workspace">
       <section class="holiday-schedule-manager">
@@ -5021,11 +5035,11 @@
       <div class="release-notes-current">
         <div>
           <div id="releaseNotesCurrentVersion" class="release-notes-version">
-            Version 1.7.0-dev.125 DEV
+            Version 1.7.0-dev.126.1 DEV
           </div>
 
           <div id="releaseNotesCurrentBuild" class="release-notes-build">
-            Build 125 · Development Preview
+            Build 126.1 · Development Preview
           </div>
         </div>
 
@@ -5036,7 +5050,7 @@
 
       <div class="release-notes-list">
         <article class="release-note-entry release-note-featured">
-          <div class="release-note-build">v1.7.0-dev.125 · Build 125</div>
+          <div class="release-note-build">v1.7.0-dev.126.1 · Build 126.1</div><h3>Central settings foundation</h3><p>Private backend storage and manual validated configuration transfer.</p></article><article class="release-note-entry"><div class="release-note-build">v1.7.0-dev.125 · Build 125</div>
           <h3>Configurable profiles and routing</h3><p>Default year-round profile, custom inclusive date ranges, optional weekly hours, per-screen weekday source tabs and saved route preview. Live routing and synchronization remain pending.</p>
         </article>
         <article class="release-note-entry">
@@ -5337,7 +5351,7 @@
     <span class="back-to-top-label">Top</span>
   </button>
 
-    <script src="js/dashboard.js?build=125" defer></script>
+    <script src="js/dashboard.js?build=126.1" defer></script>
 
 
   <div id="playerDetailsBackdrop" class="player-details-backdrop" hidden></div>

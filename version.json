@@ -1,13 +1,13 @@
 {
-  "version": "1.7.0-dev.125",
-  "displayVersion": "1.7.0-dev.125",
+  "version": "1.7.0-dev.126.1",
+  "displayVersion": "1.7.0-dev.126.1",
   "channel": "DEV",
-  "build": "125",
+  "build": "126.1",
   "status": "Development Preview",
-  "releaseName": "Configurable Profiles and Routing",
-  "tag": "v1.7.0-dev.125",
-  "basedOnVersion": "1.7.0-dev.124.1",
-  "basedOnBuild": "124.1",
-  "feature": "Date-range profiles, optional operating hours, and planned per-screen weekday routing",
+  "releaseName": "Independent backend foundation",
+  "tag": "v1.7.0-dev.126.1",
+  "basedOnVersion": "1.7.0-dev.125",
+  "basedOnBuild": "125",
+  "feature": "Private central settings storage and manual validated transfer",
   "label": "Development Preview"
 }
