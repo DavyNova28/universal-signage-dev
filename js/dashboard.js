@@ -1,3 +1,37 @@
+/* Build 123 — Screen Manager (local preview, no backend writes). */
+function setupScreenRegistryManager() {
+  const body=document.getElementById("screenRegistryBody"), notice=document.getElementById("screenRegistryNotice");
+  let draft=SignageScreens.get();
+  const setNotice=(message,error=false)=>{notice.textContent=message;notice.setAttribute("role",error?"alert":"status");};
+  function render(){
+    body.replaceChildren();
+    for(const s of draft.screens){
+      const tr=document.createElement("tr"); tr.dataset.screenId=s.id;
+      const id=document.createElement("td"); id.textContent=s.id;
+      const name=document.createElement("td"), input=document.createElement("input");
+      input.className="holiday-schedule-input"; input.value=s.name; input.maxLength=64; input.setAttribute("aria-label",`Name for ${s.id}`); input.addEventListener("input",()=>{s.name=input.value;setNotice("Unsaved changes.");}); name.append(input);
+      const status=document.createElement("td"); status.textContent=s.archived?"Archived":"Active";
+      const actions=document.createElement("td"), toggle=document.createElement("button"); toggle.type="button";toggle.className="button";toggle.textContent=s.archived?"Restore":"Remove";
+      toggle.addEventListener("click",()=>{if(!s.archived && draft.screens.filter(x=>!x.archived).length===1){setNotice("Keep at least one active screen.",true);return;}s.archived=!s.archived;setNotice("Unsaved changes.");render();}); actions.append(toggle);tr.append(id,name,status,actions);body.append(tr);
+    }
+    document.getElementById("screenRegistryCount").textContent=`${draft.screens.filter(s=>!s.archived).length} active · ${draft.screens.filter(s=>s.archived).length} archived`;
+  }
+  document.getElementById("screenRegistryAdd").addEventListener("click",()=>{
+    const n=draft.nextId++;let name=`Screen ${n}`;while(draft.screens.some(s=>!s.archived&&s.name.trim().toLowerCase()===name.toLowerCase()))name+=" (new)";
+    draft.screens.push({id:`screen-${n}`,name,archived:false});setNotice("Unsaved changes.");render();body.lastElementChild.querySelector("input").focus();
+  });
+  document.getElementById("screenRegistryCancel").addEventListener("click",()=>{draft=SignageScreens.get();render();setNotice("Unsaved changes discarded.");});
+  document.getElementById("screenRegistrySave").addEventListener("click",()=>{
+    try{const clean=SignageScreens.validate(draft);if(!window.confirm("Save screen settings and reload the Dashboard? Any unsaved edits in other sections may be lost. No player or Google Sheets data will be deleted."))return;SignageScreens.save(clean);window.location.reload();}catch(e){setNotice(e.message||"Unable to save settings in this browser.",true);}
+  });
+  document.getElementById("screenRegistryExport").addEventListener("click",()=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(SignageScreens.get(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="screen-registry.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  // Import is intentionally omitted in this preview: restoring IDs across devices will use the central registry.
+  document.getElementById("screenRegistryTab").addEventListener("click",()=>openWorkspace("screens"));
+  render();if(SignageScreens.warning())setNotice(SignageScreens.warning(),true);
+}
+
 /*
      * =====================================================
      * REQUIRED SETTINGS
@@ -7,12 +41,8 @@
     const SCHEDULE_FEED_URL =
       window.SIGNAGE_CONFIG.scheduleFeedUrl || "./PASTE_YOUR_APPS_SCRIPT.js";
 
-    const SCREEN_NAMES = [
-      "Arcade",
-      "Golf",
-      "Slush",
-      "infoArcade"
-    ];
+    const SCREEN_NAMES = SignageScreens.active();
+    const screenLabel = id => SignageScreens.label(id);
 
     const DATA_REFRESH_MS = 30000;
     const LIVE_UPDATE_MS = 1000;
@@ -22,12 +52,12 @@
       "version.json";
 
     const APPLICATION_RELEASE_FALLBACK = {
-      version: "1.7.0-dev.122.1",
-      displayVersion: "1.7.0-dev.122.1",
+      version: "1.7.0-dev.123",
+      displayVersion: "1.7.0-dev.123",
       channel: "DEV",
-      build: "122.1",
+      build: "123",
       status: "Development Preview",
-      tag: "v1.7.0-dev.122.1"
+      tag: "v1.7.0-dev.123"
     };
 
     let applicationRelease = {
@@ -74,7 +104,7 @@
      * Must match PLAYER_VERSION in index.html.
      */
     const EXPECTED_PLAYER_VERSION =
-      "v3.2-neutral-122";
+      "v3.2-neutral-123";
 
 
     /*
@@ -1363,7 +1393,7 @@
         holidayScheduleManagerFeedLoaded = false;
         if (status) status.textContent = "Loading…";
         if (body) {
-          body.innerHTML = '<tr><td colspan="11" class="manager-empty">Loading Holiday Schedule Days…</td></tr>';
+          body.innerHTML = `<tr><td colspan="${SCREEN_NAMES.length + 7}" class="manager-empty">Loading Holiday Schedule Days…</td></tr>`;
         }
         return;
       }
@@ -1372,7 +1402,7 @@
         holidayScheduleManagerFeedLoaded = false;
         if (status) status.textContent = "LOAD FAILED";
         if (body && !holidayScheduleManagerRows.length) {
-          body.innerHTML = `<tr><td colspan="11" class="manager-empty">${escapeHtml(message || "Holiday Schedule Days could not be loaded. Use Reload to try again.")}</td></tr>`;
+          body.innerHTML = `<tr><td colspan="${SCREEN_NAMES.length + 7}" class="manager-empty">${escapeHtml(message || "Holiday Schedule Days could not be loaded. Use Reload to try again.")}</td></tr>`;
         }
         return;
       }
@@ -1717,7 +1747,7 @@
                   data-maintenance-screen="${escapeHtml(screenName)}"
                   ${selected ? "checked" : ""}
                 >
-                <span>${escapeHtml(screenName)}</span>
+                <span>${escapeHtml(screenLabel(screenName))}</span>
               </label>
             `;
           })
@@ -1774,7 +1804,7 @@
           "maintenance-mode-notice active";
 
         notice.textContent =
-          `Expected-player checks currently ignore: ${getMaintenanceScreens().join(", ")}.`;
+          `Expected-player checks currently ignore: ${getMaintenanceScreens().map(screenLabel).join(", ")}.`;
 
       } else {
         notice.className =
@@ -4847,7 +4877,7 @@
           <div class="card-header">
             <div>
               <h2 class="screen-name">
-                ${escapeHtml(screenName)}
+                ${escapeHtml(screenLabel(screenName))}
               </h2>
 
               <div
@@ -4870,7 +4900,7 @@
             <img
               id="preview-${safeId}"
               class="preview-image"
-              alt="Current scheduled preview for ${escapeHtml(screenName)}"
+              alt="Current scheduled preview for ${escapeHtml(screenLabel(screenName))}"
             >
 
             <div
@@ -6388,7 +6418,7 @@
         upcoming[0];
 
       globalNextChange.textContent =
-        `${first.screenName} · ` +
+        `${screenLabel(first.screenName)} · ` +
         `${first.time} · ` +
         `${formatDuration(
           first.targetDate - new Date()
@@ -6403,7 +6433,7 @@
               </div>
 
               <div class="upcoming-screen">
-                ${escapeHtml(item.screenName)}
+                ${escapeHtml(screenLabel(item.screenName))}
               </div>
 
               <div class="upcoming-image">
@@ -6610,13 +6640,13 @@
         first.time;
 
       operationsFirstDetail.textContent =
-        `${first.screenName} · ${first.image}`;
+        `${screenLabel(first.screenName)} · ${first.image}`;
 
       operationsLast.textContent =
         last.time;
 
       operationsLastDetail.textContent =
-        `${last.screenName} · ${last.image}`;
+        `${screenLabel(last.screenName)} · ${last.image}`;
     }
 
     function updateNextOperationChange(
@@ -6677,7 +6707,7 @@
           `${next.time} tomorrow`;
 
         operationsNextDetail.textContent =
-          `${next.screenName} · ` +
+          `${screenLabel(next.screenName)} · ` +
           `${formatDuration(
             next.targetDate - now
           )}`;
@@ -6692,7 +6722,7 @@
         next.time;
 
       operationsNextDetail.textContent =
-        `${next.screenName} · ` +
+        `${screenLabel(next.screenName)} · ` +
         `${formatDuration(
           next.targetDate - now
         )}`;
@@ -6709,6 +6739,8 @@
 
       const showHome =
         workspaceName === "home";
+      document.getElementById("screenRegistryTab").classList.toggle("active", workspaceName === "screens");
+      document.getElementById("screenRegistryWorkspace").classList.toggle("active", workspaceName === "screens");
 
       const showControl =
         workspaceName === "control";
@@ -6939,7 +6971,7 @@
         SCREEN_NAMES
           .map(screenName => `
             <option value="${escapeHtml(screenName)}">
-              ${escapeHtml(screenName)}
+              ${escapeHtml(screenLabel(screenName))}
             </option>
           `)
           .join("");
@@ -8894,7 +8926,7 @@
         SCREEN_NAMES
           .map(screenName => `
             <option value="${escapeHtml(screenName)}">
-              ${escapeHtml(screenName)}
+              ${escapeHtml(screenLabel(screenName))}
             </option>
           `)
           .join("");
@@ -9813,7 +9845,7 @@
           </td>
 
           <td>
-            ${escapeHtml(item.screen)}
+            ${escapeHtml(screenLabel(item.screen))}
           </td>
 
           <td class="holiday-date-range">
@@ -9912,7 +9944,7 @@
                 : ""
             }
           >
-            ${escapeHtml(value)}
+            ${escapeHtml(screenLabel(value))}
           </option>
         `)
         .join("");
@@ -10519,7 +10551,7 @@
         SCREEN_NAMES
           .map(screenName => `
             <option value="${escapeHtml(screenName)}">
-              ${escapeHtml(screenName)}
+              ${escapeHtml(screenLabel(screenName))}
             </option>
           `)
           .join("");
@@ -10810,7 +10842,7 @@
               </td>
 
               <td>
-                ${escapeHtml(item.screen)}
+                ${escapeHtml(screenLabel(item.screen))}
               </td>
 
               <td>
@@ -10872,7 +10904,7 @@
       closeRestorePreview();
 
       backupDetailsTitle.textContent =
-        `${backup.timestampDisplay} · ${backup.screen}`;
+        `${backup.timestampDisplay} · ${screenLabel(backup.screen)}`;
 
       try {
         const parsed =
@@ -11450,7 +11482,7 @@
     ) {
       if (backupType === "holiday") {
         return (
-          `${row.screen} · ` +
+          `${screenLabel(row.screen)} · ` +
           `${row.startDate} → ${row.endDate} · ` +
           `${row.startTime}`
         );
@@ -11466,7 +11498,7 @@
     ) {
       if (backupType === "holiday") {
         return (
-          `${row.screen} · ` +
+          `${screenLabel(row.screen)} · ` +
           `${row.startDate} → ${row.endDate} · ` +
           `${row.startTime} · ` +
           `${row.image}`
@@ -11542,7 +11574,7 @@
         SCREEN_NAMES
           .map(screenName => `
             <option value="${escapeHtml(screenName)}">
-              ${escapeHtml(screenName)}
+              ${escapeHtml(screenLabel(screenName))}
             </option>
           `)
           .join("");
@@ -12004,7 +12036,7 @@
         return `
           <div class="image-library-usage">
             <div class="image-library-usage-title">
-              ${escapeHtml(usage.screen)}
+              ${escapeHtml(screenLabel(usage.screen))}
             </div>
 
             <div class="image-library-usage-detail">
@@ -12024,7 +12056,7 @@
       return `
         <div class="image-library-usage">
           <div class="image-library-usage-title">
-            ${escapeHtml(usage.screen)}
+            ${escapeHtml(screenLabel(usage.screen))}
           </div>
 
           <div class="image-library-usage-detail">
@@ -13390,7 +13422,7 @@
           : "an unknown time";
 
       scheduleDraftRecoveryText.textContent =
-        `A local draft for "${screenName}" was saved at ${savedTime}.`;
+        `A local draft for "${screenLabel(screenName)}" was saved at ${savedTime}.`;
     }
 
 
@@ -13587,7 +13619,7 @@
         SCREEN_NAMES
           .map(screenName => `
             <option value="${escapeHtml(screenName)}">
-              ${escapeHtml(screenName)}
+              ${escapeHtml(screenLabel(screenName))}
             </option>
           `)
           .join("");
@@ -14497,7 +14529,7 @@
               const tabs =
                 item.closed === true
                   ? "Holiday tabs: Not Used - Closed"
-                  : `Arcade: ${escapeHtml(sourceTabs.Arcade || "ArcadeHoliday")} · Golf: ${escapeHtml(sourceTabs.Golf || "GolfHoliday")} · Slush: ${escapeHtml(sourceTabs.Slush || "SlushHoliday")} · infoArcade: ${escapeHtml(sourceTabs.infoArcade || "infoArcadeHoliday")}`;
+                  : SCREEN_NAMES.map(id=>`${escapeHtml(screenLabel(id))}: ${escapeHtml(sourceTabs[id] || `${id}Holiday`)}`).join(" · ");
 
               return `
                 <div class="calendar-details-item">
@@ -14555,10 +14587,7 @@
         label: "Special / Holiday",
         open: "10:00",
         close: "22:00",
-        arcadeTab: "ArcadeHoliday",
-        golfTab: "GolfHoliday",
-        slushTab: "SlushHoliday",
-        infoArcadeTab: "infoArcadeHoliday",
+        ...defaultHolidaySourceFields(),
         closed: false,
         enabled: true
       });
@@ -14922,7 +14951,7 @@
             screensWithoutPersistent
               .map(
                 screenName =>
-                  `${screenName}: every row has an End Time`
+                  `${screenLabel(screenName)}: every row has an End Time`
               )
               .join(
                 " · "
@@ -15618,7 +15647,7 @@
 
       const confirmed =
         window.confirm(
-          `Apply template "${template.name}" to "${screenName}"?\n\n` +
+          `Apply template "${template.name}" to "${screenLabel(screenName)}"?\n\n` +
           `This creates an unsaved local draft with ${template.rows.length} row(s).`
         );
 
@@ -15986,7 +16015,7 @@
 
           html += `
             <div class="daily-calendar-screen-header${isLastScreen ? " daily-calendar-grid-edge" : ""}">
-              ${escapeHtml(screenName)}
+              ${escapeHtml(screenLabel(screenName))}
             </div>
           `;
         }
@@ -19525,7 +19554,7 @@
         : "Not confirmed";
       const events = build89Phase2PlayerEvents.get(player.screen) || [];
 
-      title.textContent = player.screen;
+      title.textContent = screenLabel(player.screen);
       eyebrow.textContent =
         expectedToday
           ? "Scheduled player"
@@ -19654,7 +19683,7 @@
                 data-player-screen="${escapeHtml(player.screen)}"
               >
                 <span>
-                  <strong>${escapeHtml(player.screen)}</strong><br>
+                  <strong>${escapeHtml(screenLabel(player.screen))}</strong><br>
                   <small>${escapeHtml(state.label)}</small>
                 </span>
                 <strong>${escapeHtml(player.playerVersion || "Unknown")}</strong>
@@ -19933,11 +19962,11 @@
                   data-player-screen="${escapeHtml(item.screen)}"
                   role="button"
                   tabindex="0"
-                  aria-label="Open details for ${escapeHtml(item.screen)}"
+                  aria-label="Open details for ${escapeHtml(screenLabel(item.screen))}"
                 >
                   <div class="player-heartbeat-header">
                     <div class="player-heartbeat-name">
-                      ${escapeHtml(item.screen)}
+                      ${escapeHtml(screenLabel(item.screen))}
                     </div>
 
                     <div class="player-heartbeat-status ${escapeHtml(item.status)}">
@@ -20098,26 +20127,7 @@
     ];
 
 
-    function getDefaultPromoRules() {
-      return [
-        {
-          enabled: false,
-          profile: "regular",
-          screen: "Golf",
-          day: "Wednesday",
-          sourceTab: "GolfPromoWednesday",
-          label: "Golf Wednesday Promo"
-        },
-        {
-          enabled: false,
-          profile: "regular",
-          screen: "Arcade",
-          day: "Thursday",
-          sourceTab: "ArcadePromoThursday",
-          label: "Arcade Thursday Promo"
-        }
-      ];
-    }
+    function getDefaultPromoRules() { return []; }
 
 
     function normalizePromoRulesForDashboard(
@@ -20142,9 +20152,7 @@
             : "regular",
 
         screen:
-          SCREEN_NAMES.includes(item.screen)
-            ? item.screen
-            : SCREEN_NAMES[0],
+          String(item.screen || SCREEN_NAMES[0]),
 
         day:
           PROMO_DAY_NAMES.includes(item.day)
@@ -20306,9 +20314,9 @@
                   data-promo-index="${index}"
                   data-promo-field="screen"
                 >
-                  ${SCREEN_NAMES.map(name => `
+                  ${[...new Set([...SCREEN_NAMES, rule.screen])].map(name => `
                     <option value="${escapeHtml(name)}" ${name === rule.screen ? "selected" : ""}>
-                      ${escapeHtml(name)}
+                      ${escapeHtml(screenLabel(name))}
                     </option>
                   `).join("")}
                 </select>
@@ -20574,84 +20582,20 @@
      * typo cannot create an invalid route. Existing unknown values are shown
      * as a legacy/current option so they are never silently discarded.
      */
-    const HOLIDAY_SCHEDULE_SOURCE_TABS = Object.freeze({
-      arcade: [
-        { group: "Holiday", tabs: ["ArcadeHoliday"] },
-        {
-          group: "Regular",
-          tabs: [
-            "ArcadeRegularClosed",
-            "ArcadeRegularWed",
-            "ArcadeRegularThu",
-            "ArcadeRegularFri",
-            "ArcadeRegularSat",
-            "ArcadeRegularSun"
-          ]
-        },
-        { group: "Legacy / backup", tabs: ["ArcadeRegularThuFri"] },
-        {
-          group: "Summer",
-          tabs: ["ArcadeWeek", "Arcade", "ArcadeSunday"]
-        },
-        { group: "Promo", tabs: ["ArcadePromoThursday"] }
-      ],
-      golf: [
-        { group: "Holiday", tabs: ["GolfHoliday"] },
-        {
-          group: "Regular",
-          tabs: [
-            "GolfRegularClosed",
-            "GolfRegularWed",
-            "GolfRegularThuFri",
-            "GolfRegularSat",
-            "GolfRegularSun"
-          ]
-        },
-        { group: "Summer", tabs: ["Golf", "GolfSunday"] },
-        { group: "Promo", tabs: ["GolfPromoWednesday"] }
-      ],
-      slush: [
-        { group: "Holiday", tabs: ["SlushHoliday"] },
-        {
-          group: "Regular",
-          tabs: [
-            "SlushRegularClosed",
-            "SlushRegularWed",
-            "SlushRegularThuFri",
-            "SlushRegularSat",
-            "SlushRegularSun"
-          ]
-        },
-        { group: "Summer", tabs: ["Slush", "SlushSunday"] }
-      ],
-      infoArcade: [
-        { group: "Holiday", tabs: ["infoArcadeHoliday"] },
-        {
-          group: "Regular",
-          tabs: [
-            "infoArcadeRegularClosed",
-            "infoArcadeRegularWed",
-            "infoArcadeRegularThuFri",
-            "infoArcadeRegularSat",
-            "infoArcadeRegularSun"
-          ]
-        },
-        {
-          group: "Summer",
-          tabs: ["infoArcade", "infoArcadeSunday"]
-        }
-      ]
-    });
-
-    const HOLIDAY_SCHEDULE_SOURCE_FIELDS = Object.freeze({
-      arcadeTab: { screenKey: "arcade", sourceKey: "Arcade", screenLabel: "Arcade" },
-      golfTab: { screenKey: "golf", sourceKey: "Golf", screenLabel: "Golf" },
-      slushTab: { screenKey: "slush", sourceKey: "Slush", screenLabel: "Slush" },
-      infoArcadeTab: { screenKey: "infoArcade", sourceKey: "infoArcade", screenLabel: "Info Arcade" }
-    });
-
-    function getHolidayScheduleSourceGroups(screenKey) {
-      return HOLIDAY_SCHEDULE_SOURCE_TABS[screenKey] || [];
+    const HOLIDAY_SCHEDULE_SOURCE_FIELDS = Object.fromEntries(SCREEN_NAMES.map(id => [id, {screenKey:id,sourceKey:id,screenLabel:screenLabel(id)}]));
+    function getHolidayScheduleSourceGroups(id) {
+      return [
+        {group:"Holiday",tabs:[`${id}Holiday`]},
+        {group:"Regular",tabs:["Closed","Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=>`${id}Regular${day}`)},
+        {group:"Summer",tabs:[`${id}Summer`,`${id}SummerSunday`]},
+        {group:"Promo",tabs:[`${id}Promo`]}
+      ];
+    }
+    function defaultHolidaySourceFields() { return Object.fromEntries(SCREEN_NAMES.map(id=>[id,`${id}Holiday`])); }
+    function renderHolidayScreenHeaders() {
+      const placeholder=document.querySelector("[data-holiday-screen-placeholder]");
+      if(placeholder){for(const id of SCREEN_NAMES){const th=document.createElement("th");th.textContent=screenLabel(id)+" Tab";placeholder.before(th);}placeholder.remove();}
+      document.getElementById("holidayScreenGroupHeader").colSpan=SCREEN_NAMES.length;
     }
 
     function getHolidayScheduleAllowedSourceTabs(screenKey) {
@@ -20723,10 +20667,8 @@
       return (Array.isArray(days) ? days : []).map(day => ({
         date: String(day.date || ""), label: String(day.label || ""),
         open: String(day.open || ""), close: String(day.close || ""),
-        arcadeTab: String((day.sourceTabs && day.sourceTabs.Arcade) || "ArcadeHoliday"),
-        golfTab: String((day.sourceTabs && day.sourceTabs.Golf) || "GolfHoliday"),
-        slushTab: String((day.sourceTabs && day.sourceTabs.Slush) || "SlushHoliday"),
-        infoArcadeTab: String((day.sourceTabs && day.sourceTabs.infoArcade) || "infoArcadeHoliday"),
+        savedSourceTabs: {...(day.sourceTabs || {})},
+        ...Object.fromEntries(SCREEN_NAMES.map(id=>[id,String(day.sourceTabs?.[id] || `${id}Holiday`)])),
         closed: day.closed === true, enabled: day.enabled === true
       }));
     }
@@ -20736,7 +20678,7 @@
       const status = document.getElementById("holidayScheduleManagerStatus");
       if (!body) return;
       if (!holidayScheduleManagerRows.length) {
-        body.innerHTML = '<tr><td colspan="11" class="manager-empty">No Holiday Schedule Days configured.</td></tr>';
+        body.innerHTML = `<tr><td colspan="${SCREEN_NAMES.length + 7}" class="manager-empty">No Holiday Schedule Days configured.</td></tr>`;
       } else {
         body.innerHTML = holidayScheduleManagerRows.map((row,index) => {
           const isDisabled = row.enabled !== true;
@@ -20766,10 +20708,7 @@
             </td>
             <td><input class="holiday-schedule-input" type="time" data-hsd-field="open" data-hsd-index="${index}" value="${escapeHtml(row.open)}" ${row.closed?'disabled':''}></td>
             <td><input class="holiday-schedule-input" type="time" data-hsd-field="close" data-hsd-index="${index}" value="${escapeHtml(row.close)}" ${row.closed?'disabled':''}></td>
-            <td>${createHolidayScheduleSourceTabSelect("arcadeTab", index, row)}</td>
-            <td>${createHolidayScheduleSourceTabSelect("golfTab", index, row)}</td>
-            <td>${createHolidayScheduleSourceTabSelect("slushTab", index, row)}</td>
-            <td>${createHolidayScheduleSourceTabSelect("infoArcadeTab", index, row)}</td>
+            ${SCREEN_NAMES.map(id=>`<td>${createHolidayScheduleSourceTabSelect(id,index,row)}</td>`).join("")}
             <td class="holiday-schedule-check"><input type="checkbox" data-hsd-field="closed" data-hsd-index="${index}" ${row.closed?'checked':''}></td>
             <td class="holiday-schedule-check"><input type="checkbox" data-hsd-field="enabled" data-hsd-index="${index}" ${row.enabled?'checked':''}></td>
             <td><button class="button button-danger" type="button" data-hsd-delete="${index}">Delete</button></td>
@@ -20791,7 +20730,7 @@
         window.alert("Holiday Schedule Days must finish loading before a new row can be added.");
         return;
       }
-      holidayScheduleManagerRows.push({date:"",label:"Special / Holiday",open:"10:00",close:"22:00",arcadeTab:"ArcadeHoliday",golfTab:"GolfHoliday",slushTab:"SlushHoliday",infoArcadeTab:"infoArcadeHoliday",closed:false,enabled:true});
+      holidayScheduleManagerRows.push({date:"",label:"Special / Holiday",open:"10:00",close:"22:00",...defaultHolidaySourceFields(),closed:false,enabled:true});
       renderHolidayScheduleManager();
     }
 
@@ -20830,7 +20769,7 @@
       }
       const rows = holidayScheduleManagerRows.map(row => ({
         date: row.date.trim(), label: row.label.trim(), open: row.open, close: row.close,
-        sourceTabs:{Arcade:row.arcadeTab.trim(),Golf:row.golfTab.trim(),Slush:row.slushTab.trim(),infoArcade:row.infoArcadeTab.trim()},
+        sourceTabs:{...(row.savedSourceTabs || {}),...Object.fromEntries(SCREEN_NAMES.map(id=>[id,String(row[id]||"").trim()]))},
         closed: row.closed === true, enabled: row.enabled === true
       }));
       const holidayDateRows = new Map();
@@ -20870,6 +20809,7 @@
     }
 
     function setupHolidayScheduleManager() {
+      renderHolidayScreenHeaders();
       const body=document.getElementById("holidayScheduleManagerBody"); if (!body) return;
       body.addEventListener("input",handleHolidayScheduleManagerInput); body.addEventListener("change",handleHolidayScheduleManagerInput);
       body.addEventListener("click",event=>{ const b=event.target.closest("[data-hsd-delete]"); if(!b)return; holidayScheduleManagerRows.splice(Number(b.dataset.hsdDelete),1); renderHolidayScheduleManager(); });
@@ -20938,7 +20878,7 @@
           promoRules.push({
             enabled: false,
             profile: "regular",
-            screen: "Golf",
+            screen: SCREEN_NAMES[0],
             day: "Wednesday",
             sourceTab: "",
             label: "New Promo"
@@ -21101,7 +21041,7 @@
           .map(row => `
             <article class="schedule-routing-item schedule-routing-item-${row.status}">
               <div class="schedule-routing-screen">
-                ${escapeHtml(row.screenName)}
+                ${escapeHtml(screenLabel(row.screenName))}
               </div>
 
               <div class="schedule-routing-arrow" aria-hidden="true">
@@ -21155,17 +21095,17 @@
 
       const expectedTodayText =
         expectedToday.length
-          ? expectedToday.join(", ")
+          ? expectedToday.map(screenLabel).join(", ")
           : "None";
 
       const expectedNowText =
         expectedNow.length
-          ? expectedNow.join(", ")
+          ? expectedNow.map(screenLabel).join(", ")
           : "None";
 
       const inactiveText =
         inactive.length
-          ? inactive.join(", ")
+          ? inactive.map(screenLabel).join(", ")
           : "None";
 
       let state =
@@ -21191,7 +21131,7 @@
         maintenance.length > 0
       ) {
         notice =
-          `Maintenance Mode excludes ${maintenance.join(", ")} from operational expectations.`;
+          `Maintenance Mode excludes ${maintenance.map(screenLabel).join(", ")} from operational expectations.`;
       }
 
       if (!operationalState.operatingToday) {
@@ -21234,7 +21174,7 @@
         notice =
           maintenanceModeEnabled &&
           maintenance.length > 0
-            ? `${operationalState.state.detail} Maintenance exclusions: ${maintenance.join(", ")}.`
+            ? `${operationalState.state.detail} Maintenance exclusions: ${maintenance.map(screenLabel).join(", ")}.`
             : operationalState.state.detail;
 
       } else {
@@ -21516,7 +21456,7 @@
       const driftBox = document.getElementById("operationsVersionDrift");
       const driftParts = [];
       if (drift.length) {
-        driftParts.push(`Version drift: ${drift.map(player => `${player.screen} (${player.playerVersion})`).join(", ")}`);
+        driftParts.push(`Version drift: ${drift.map(player => `${screenLabel(player.screen)} (${player.playerVersion})`).join(", ")}`);
       }
       if (!quietHours && missing.length) {
         driftParts.push(`Awaiting version: ${missing.join(", ")}`);
@@ -22477,7 +22417,7 @@
           objectUrl;
 
         link.download =
-          `digital-signage-diagnostics-build-122.1-${dateStamp}.json`;
+          `digital-signage-diagnostics-build-123-${dateStamp}.json`;
 
         document.body.appendChild(
           link
@@ -24398,6 +24338,7 @@
       ["❤️","System Health","Open diagnostics and telemetry.","Monitoring","systemHealth"],
       ["📜","Audit Log","Review system changes.","Monitoring","auditLog"],
       ["🧪","V3.1 Audit","Run compatibility checks.","Monitoring","audit"],
+      ["🖥️","Screen Manager","Add, rename, archive and restore screens.","Administration","screens"],
       ["🛠️","Control Center","Open administration tools.","Administration","control"],
       ["💾","Backup History","Review and restore backups.","Administration","backup"]
     ].map(item => ({
@@ -24966,7 +24907,7 @@
                   : "⚠️",
 
               title:
-                `${player.screen} player ${player.status === "online" ? "checked in" : "is offline"}`,
+                `${screenLabel(player.screen)} player ${player.status === "online" ? "checked in" : "is offline"}`,
 
               detail:
                 player.playerVersion
@@ -25022,7 +24963,7 @@
                 : "📅",
 
             title:
-              `${state.screenName} schedule loaded`,
+              `${screenLabel(state.screenName)} schedule loaded`,
 
             detail:
               state.offlineSnapshot === true
@@ -26309,7 +26250,7 @@
             visibleRows
               .map(item => `
                 <tr>
-                  <td>${escapeHtml(item.screenName)}</td>
+                  <td>${escapeHtml(screenLabel(item.screenName))}</td>
                   <td>${item.expectedSamples}</td>
                   <td>${item.onlineSamples}</td>
                   <td>${Math.round(item.uptime * 100)}%</td>
@@ -26889,7 +26830,7 @@
 
                 <div class="rollout-activity-body">
                   <div class="rollout-activity-title">
-                    <strong>${escapeHtml(entry.screenName)}</strong>
+                    <strong>${escapeHtml(screenLabel(entry.screenName))}</strong>
                     <span>${escapeHtml(getRolloutStageLabel(entry.fromStage))}</span>
                     <span aria-hidden="true">→</span>
                     <span class="rollout-activity-stage rollout-activity-stage-${escapeHtml(entry.toStage)}">
@@ -27089,7 +27030,7 @@
         eligibleScreens.length === 0
       ) {
         showRolloutMessage(
-          `None of the selected screens can be marked Deployed yet. ${blockedScreens.join(", ")} must pass live readiness first.`,
+          `None of the selected screens can be marked Deployed yet. ${blockedScreens.map(screenLabel).join(", ")} must pass live readiness first.`,
           "error"
         );
 
@@ -27139,7 +27080,7 @@
 
       const skippedMessage =
         blockedScreens.length > 0
-          ? ` ${blockedScreens.length} skipped: ${blockedScreens.join(", ")}.`
+          ? ` ${blockedScreens.length} skipped: ${blockedScreens.map(screenLabel).join(", ")}.`
           : "";
 
       showRolloutMessage(
@@ -27225,7 +27166,7 @@
         previousStage === stage
       ) {
         showRolloutMessage(
-          `${screenName} is already marked ${getRolloutStageLabel(stage)}.`,
+          `${screenLabel(screenName)} is already marked ${getRolloutStageLabel(stage)}.`,
           "success"
         );
 
@@ -27242,7 +27183,7 @@
         state.state !== "ready"
       ) {
         showRolloutMessage(
-          `${screenName} cannot be marked Deployed until all required checks pass.`,
+          `${screenLabel(screenName)} cannot be marked Deployed until all required checks pass.`,
           "error"
         );
 
@@ -27265,7 +27206,7 @@
       renderRolloutAssistant();
 
       showRolloutMessage(
-        `${screenName} deployment stage is now ${stage === "not-started" ? "Not started" : stage}. Live readiness is tracked separately.`,
+        `${screenLabel(screenName)} deployment stage is now ${stage === "not-started" ? "Not started" : stage}. Live readiness is tracked separately.`,
         "success"
       );
     }
@@ -28218,7 +28159,7 @@
                       <span class="rollout-card-selector-box" aria-hidden="true"></span>
 
                       <span class="rollout-screen-name">
-                        ${escapeHtml(item.screenName)}
+                        ${escapeHtml(screenLabel(item.screenName))}
                       </span>
                     </label>
 
@@ -29136,7 +29077,7 @@
                 <div class="player-version-row ${status}">
                   <div class="player-version-top">
                     <div class="player-version-name">
-                      ${escapeHtml(player.screen)}
+                      ${escapeHtml(screenLabel(player.screen))}
                     </div>
 
                     <div class="player-version-badge ${status}">
@@ -29501,7 +29442,7 @@
             ? "The business is closed today; no player schedules are required for go-live readiness."
             : missingScreens.length === 0
               ? `All ${expectedToday.length} screen(s) expected today have schedule data.`
-              : `Missing schedule data for: ${missingScreens.join(", ")}.`
+              : `Missing schedule data for: ${missingScreens.map(screenLabel).join(", ")}.`
       });
 
       const screensWithoutFallback =
@@ -29535,7 +29476,7 @@
         detail:
           screensWithoutFallback.length === 0
             ? "Every screen has at least one row with a blank End Time."
-            : `Add a blank-End-Time fallback row for: ${screensWithoutFallback.join(", ")}.`
+            : `Add a blank-End-Time fallback row for: ${screensWithoutFallback.map(screenLabel).join(", ")}.`
       });
 
       const offlineDataCount =
@@ -29719,9 +29660,9 @@
 
         detail:
           playersWithWrongVersion.length > 0
-            ? `Outdated player version on: ${playersWithWrongVersion.join(", ")}.`
+            ? `Outdated player version on: ${playersWithWrongVersion.map(screenLabel).join(", ")}.`
             : playersWithUnknownVersion.length > 0
-              ? `No player version has been received yet from: ${playersWithUnknownVersion.join(", ")}. Open the new heartbeat-enabled index.html on each screen once.`
+              ? `No player version has been received yet from: ${playersWithUnknownVersion.map(screenLabel).join(", ")}. Open the new heartbeat-enabled index.html on each screen once.`
               : `Every player expected today reports ${EXPECTED_PLAYER_VERSION}.`
       });
 
@@ -29763,7 +29704,7 @@
               : "The business is closed today; no heartbeat is required."
             : unavailablePlayers.length === 0
               ? `All ${expectedNow.length} player(s) expected right now have checked in.`
-              : `No recent heartbeat from: ${unavailablePlayers.join(", ")}.`
+              : `No recent heartbeat from: ${unavailablePlayers.map(screenLabel).join(", ")}.`
       });
 
       const maintenance =
@@ -29783,7 +29724,7 @@
 
         detail:
           maintenance.length > 0
-            ? `${maintenance.join(", ")} excluded intentionally by Maintenance Mode.`
+            ? `${maintenance.map(screenLabel).join(", ")} excluded intentionally by Maintenance Mode.`
             : "No players are currently excluded by Maintenance Mode."
       });
 
@@ -29817,7 +29758,7 @@
 
         detail:
           untrackedDeploymentScreens.length > 0
-            ? `Tracking only: ${untrackedDeploymentScreens.join(", ")} are not marked Testing/Deployed. This does not block signage operation.`
+            ? `Tracking only: ${untrackedDeploymentScreens.map(screenLabel).join(", ")} are not marked Testing/Deployed. This does not block signage operation.`
             : expectedDeploymentScreens.length > 0
               ? "All expected screens have a rollout tracking stage."
               : "No rollout stage is required while no screens are expected."
@@ -30374,6 +30315,7 @@
     applyThemePreference();
     loadApplicationRelease();
 
+    setupScreenRegistryManager();
     createScreenCards();
     setupScheduleManager();
 
