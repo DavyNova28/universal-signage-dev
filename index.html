@@ -112,6 +112,7 @@
     }
   </style>
   <script src="config.js"></script>
+  <script src="js/business-hours.js?build=124"></script>
 </head>
 
 <body>
@@ -176,12 +177,10 @@
       window.SIGNAGE_CONFIG.scheduleFeedUrl || "./PASTE_YOUR_APPS_SCRIPT.js";
 
     /*
-     * Background polling is active only between 10:00 and
-     * 22:00. Between 22:00 and 10:00, Apps Script is not
-     * contacted at all.
+     * Background polling follows configured weekly operating hours.
      */
     const PLAYER_VERSION =
-      "v3.2-neutral-123";
+      "v3.3-neutral-124";
 
     const ACTIVE_FEED_POLL_MS = 30000;
 
@@ -193,18 +192,6 @@
      * Script at the same moment.
      */
     const SCREEN_POLL_OFFSETS_SECONDS = Object.freeze({});
-
-    /*
-     * Exact active polling window.
-     *
-     * 10:00–22:00:
-     *   Check Apps Script every 30 seconds.
-     *
-     * 22:00–10:00:
-     *   No Apps Script polling.
-     */
-    const POLLING_START_TIME = "10:00";
-    const POLLING_END_TIME = "22:00";
 
     const FEED_REQUEST_TIMEOUT_MS = 20000;
 
@@ -490,8 +477,8 @@
     function loadScheduleFeed(
       options = {}
     ) {
-      const force =
-        options.force === true;
+      // No forced network requests outside configured operating hours.
+      if (!isPollingActiveNow()) { scheduleNextFeedPoll(); return; }
 
       if (
         !SCHEDULE_FEED_URL ||
@@ -502,16 +489,10 @@
         showError(
           "The Apps Script URL has not been entered."
         );
-        return;
-      }
-
-      if (
-        !force &&
-        !isPollingActiveNow()
-      ) {
         scheduleNextFeedPoll();
         return;
       }
+
 
       if (feedRequestInProgress) {
         return;
@@ -663,77 +644,11 @@
     }
 
 
-    function isPollingActiveNow() {
-      const currentMinute =
-        getCurrentMinuteOfDay();
-
-      const startMinute =
-        timeTextToMinutes(
-          POLLING_START_TIME
-        );
-
-      const endMinute =
-        timeTextToMinutes(
-          POLLING_END_TIME
-        );
-
-      return (
-        currentMinute >= startMinute &&
-        currentMinute < endMinute
-      );
+    function isPollingActiveNow(date=new Date()) { return SignageHours.active(date); }
+    function getNextPollingStart(date=new Date()) {
+      const next=SignageHours.nextOpening(date);
+      return next?new Date(next.getTime()+getScreenPollOffsetMs()):null;
     }
-
-
-    function getNextPollingStart() {
-      const now =
-        new Date();
-
-      const next =
-        new Date(now);
-
-      const startMinute =
-        timeTextToMinutes(
-          POLLING_START_TIME
-        );
-
-      const currentMinute =
-        getCurrentMinuteOfDay();
-
-      if (
-        currentMinute >= startMinute
-      ) {
-        next.setDate(
-          next.getDate() + 1
-        );
-      }
-
-      const startHour =
-        Math.floor(
-          startMinute / 60
-        );
-
-      const startMinutes =
-        startMinute % 60;
-
-      next.setHours(
-        startHour,
-        startMinutes,
-        0,
-        0
-      );
-
-      next.setMilliseconds(
-        0
-      );
-
-      next.setTime(
-        next.getTime() +
-        getScreenPollOffsetMs()
-      );
-
-      return next;
-    }
-
 
     function clearScheduledFeedPoll() {
       if (feedPollTimer) {
@@ -845,7 +760,8 @@
 
       } else {
         nextScheduledCheck =
-          getNextPollingStart();
+          getNextPollingStart(now);
+        if (!nextScheduledCheck) { updateDebugPanel(); return; }
 
         delay =
           Math.max(
@@ -1372,8 +1288,8 @@
 
       debugPolling.textContent =
         active
-          ? `ACTIVE — every 30 seconds · +${offsetSeconds}s offset (${POLLING_START_TIME}–${POLLING_END_TIME})`
-          : `PAUSED — quiet hours (${POLLING_END_TIME}–${POLLING_START_TIME})`;
+          ? `ACTIVE — every 30 seconds · +${offsetSeconds}s offset`
+          : (SignageHours.nextOpening() ? "PAUSED — quiet hours" : "PAUSED — no opening configured");
 
       debugPolling.className =
         "debug-value " +
@@ -1451,12 +1367,12 @@
      * STARTUP
      * =====================================================
      */
+    window.addEventListener("signage-hours-changed",()=>{scheduleNextFeedPoll();evaluateSchedule();});
     updateDebugPanel();
 
     /*
-     * Always perform one immediate startup check. After that,
-     * polling follows the 10:00–22:00 schedule with a
-     * stable per-screen stagger.
+     * Startup checks only during configured opening hours.
+     * The normal polling interval retains its stable per-screen stagger.
      */
     loadScheduleFeed({
       force:

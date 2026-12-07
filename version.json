@@ -1,13 +1,13 @@
 {
-  "version": "1.7.0-dev.123",
-  "displayVersion": "1.7.0-dev.123",
+  "version": "1.7.0-dev.124",
+  "displayVersion": "1.7.0-dev.124",
   "channel": "DEV",
-  "build": "123",
+  "build": "124",
   "status": "Development Preview",
-  "releaseName": "Screen Manager \u2014 Local Preview",
-  "tag": "v1.7.0-dev.123",
-  "basedOnVersion": "1.7.0-dev.122.1",
-  "basedOnBuild": "122.1",
-  "feature": "Neutral permanent screen IDs; local add, rename, archive and restore",
+  "releaseName": "Business Hours Manager \u2014 Local Preview",
+  "tag": "v1.7.0-dev.124",
+  "basedOnVersion": "1.7.0-dev.123",
+  "basedOnBuild": "123",
+  "feature": "Configurable weekly operating hours and local player polling",
   "label": "Development Preview"
 }
