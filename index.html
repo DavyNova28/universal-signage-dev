@@ -113,6 +113,7 @@
   </style>
   <script src="config.js"></script>
   <script src="js/business-hours.js?build=124"></script>
+  <script src="js/profile-registry.js?build=125"></script>
 </head>
 
 <body>
@@ -180,7 +181,7 @@
      * Background polling follows configured weekly operating hours.
      */
     const PLAYER_VERSION =
-      "v3.3-neutral-124";
+      "v3.3-neutral-125";
 
     const ACTIVE_FEED_POLL_MS = 30000;
 
@@ -644,9 +645,9 @@
     }
 
 
-    function isPollingActiveNow(date=new Date()) { return SignageHours.active(date); }
+    function isPollingActiveNow(date=new Date()) { return SignageProfiles.active(date); }
     function getNextPollingStart(date=new Date()) {
-      const next=SignageHours.nextOpening(date);
+      const next=SignageProfiles.nextOpening(date);
       return next?new Date(next.getTime()+getScreenPollOffsetMs()):null;
     }
 
@@ -771,6 +772,8 @@
           );
       }
 
+      // Long future date ranges can exceed the browser's timer limit.
+      if (delay > 86400000) { feedPollTimer=setTimeout(scheduleNextFeedPoll,86400000); updateDebugPanel(); return; }
       feedPollTimer =
         setTimeout(
           function() {
@@ -1289,7 +1292,7 @@
       debugPolling.textContent =
         active
           ? `ACTIVE — every 30 seconds · +${offsetSeconds}s offset`
-          : (SignageHours.nextOpening() ? "PAUSED — quiet hours" : "PAUSED — no opening configured");
+          : (SignageProfiles.nextOpening() ? "PAUSED — quiet hours" : "PAUSED — no opening configured");
 
       debugPolling.className =
         "debug-value " +
@@ -1368,6 +1371,7 @@
      * =====================================================
      */
     window.addEventListener("signage-hours-changed",()=>{scheduleNextFeedPoll();evaluateSchedule();});
+    window.addEventListener("signage-profiles-changed",()=>{scheduleNextFeedPoll();evaluateSchedule();});
     updateDebugPanel();
 
     /*

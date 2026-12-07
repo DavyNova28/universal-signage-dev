@@ -1,13 +1,13 @@
 {
-  "version": "1.7.0-dev.124.1",
-  "displayVersion": "1.7.0-dev.124.1",
+  "version": "1.7.0-dev.125",
+  "displayVersion": "1.7.0-dev.125",
   "channel": "DEV",
-  "build": "124.1",
+  "build": "125",
   "status": "Development Preview",
-  "releaseName": "Settings Save Navigation Fix",
-  "tag": "v1.7.0-dev.124.1",
-  "basedOnVersion": "1.7.0-dev.124",
-  "basedOnBuild": "124",
-  "feature": "Return to the settings manager after saving",
+  "releaseName": "Configurable Profiles and Routing",
+  "tag": "v1.7.0-dev.125",
+  "basedOnVersion": "1.7.0-dev.124.1",
+  "basedOnBuild": "124.1",
+  "feature": "Date-range profiles, optional operating hours, and planned per-screen weekday routing",
   "label": "Development Preview"
 }
