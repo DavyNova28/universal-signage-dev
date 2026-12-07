@@ -22,7 +22,7 @@ function consumeSettingsReturn() {
     delete state.signageSettingsReturn;
     history.replaceState(state, "");
   }
-  return ["hours", "screens", "profiles"].includes(workspace) ? workspace : null;
+  return ["hours", "screens", "profiles", "centralSettings"].includes(workspace) ? workspace : null;
 }
 
 /* Build 124 — weekly hours editor. */
@@ -110,12 +110,12 @@ function setupScreenRegistryManager() {
       "version.json";
 
     const APPLICATION_RELEASE_FALLBACK = {
-      version: "1.7.0-dev.125",
-      displayVersion: "1.7.0-dev.125",
+      version: "1.7.0-dev.126.1",
+      displayVersion: "1.7.0-dev.126.1",
       channel: "DEV",
-      build: "125",
+      build: "126.1",
       status: "Development Preview",
-      tag: "v1.7.0-dev.125"
+      tag: "v1.7.0-dev.126.1"
     };
 
     let applicationRelease = {
@@ -6610,6 +6610,8 @@ function setupScreenRegistryManager() {
 
       const showHome =
         workspaceName === "home";
+      document.getElementById("centralSettingsTab").classList.toggle("active", workspaceName === "centralSettings");
+      document.getElementById("centralSettingsWorkspace").classList.toggle("active", workspaceName === "centralSettings");
       document.getElementById("profileTab").classList.toggle("active", workspaceName === "profiles");
       document.getElementById("profileWorkspace").classList.toggle("active", workspaceName === "profiles");
       document.getElementById("businessHoursTab").classList.toggle("active", workspaceName === "hours");
@@ -30176,6 +30178,7 @@ function setupScreenRegistryManager() {
     setupScreenRegistryManager();
     setupBusinessHoursManager();
     setupProfileManager();
+    setupSettingsTransfer();
     createScreenCards();
     setupScheduleManager();
 
@@ -30257,7 +30260,9 @@ function setupScreenRegistryManager() {
 
     const settingsReturnWorkspace = consumeSettingsReturn();
     openWorkspace(settingsReturnWorkspace || "home");
-    if (settingsReturnWorkspace === "hours") {
+    if (settingsReturnWorkspace === "centralSettings") {
+      document.getElementById("centralSettingsNotice").textContent = "Settings imported successfully into this browser.";
+    } else if (settingsReturnWorkspace === "hours") {
       const notice = document.getElementById("businessHoursNotice");
       notice.textContent = "Business hours saved successfully.";
       notice.setAttribute("role", "status");
